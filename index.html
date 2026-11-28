@@ -21,7 +21,7 @@
   --tab:rgba(239,233,223,.95); --track:#dcd2c1; --chip:#e1d8c9; --full:#dde3ed; --num:#9c9280; --todayb:#9dbcea;
   --deep:#2f6fd6; --soft:#d9e0ee; --sun:#f5b83d;
   --neuro:#2f6fd6; --endoc:#7c6ef0; --gyn:#22a7c4;
-  --muscu:#2f5ed8; --cardio:#a3274a; --revi:#f0b429;
+  --muscu:#2f5ed8; --cardio:#a3274a; --revi:#8a7fd6;
   --fiche:#2f6fd6; --acc:#e0a526;
   --hd:linear-gradient(160deg,#245fc4 0%,#4f97ee 65%,#9ccbfa 100%);
   --display:"Fraunces",Georgia,serif; --body:"Nunito",system-ui,-apple-system,sans-serif;
@@ -172,6 +172,25 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:13px;font-weight:700}
 .lrow .nm em{font-style:normal;color:var(--c);font-weight:800;margin-right:5px}
 .lempty{margin:2px 0;font-size:12.5px;color:var(--mu);font-weight:600;line-height:1.5}
+:root{--trail:#cdbfa8}
+.gpath{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 6px}
+.gstage{position:relative;max-width:420px;margin:0 auto}
+.gtrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gn{--k:var(--muscu);position:absolute;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chip);border-bottom:5px solid #cdbfa8;color:#a39a87;transform:translate(-50%,-50%);transition:background .3s,border-color .3s,color .3s}
+.gn svg{width:21px;height:21px}
+.gn.on{background:var(--k);border-bottom-color:color-mix(in srgb,var(--k) 65%,#000);color:#fff}
+.gn.next{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--k);animation:gbob 1.6s ease-in-out infinite}
+.gn.pop2{animation:gpop .4s cubic-bezier(.34,1.8,.64,1)}
+.gn:disabled{opacity:.35;cursor:default}
+@keyframes gbob{50%{transform:translate(-50%,-62%)}}
+@keyframes gpop{0%{transform:translate(-50%,-50%) scale(.7)}100%{transform:translate(-50%,-50%) scale(1)}}
+.gcrown{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:#b4aa96;transition:all .35s}
+.gcrown svg{width:20px;height:20px}
+.gcrown.on{background:#e0a526;color:#fff;box-shadow:0 0 0 4px #f6e2b0}
+.gdl{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:900;color:var(--mu);text-align:center}
+.gdl b{display:block;font-family:var(--display);font-size:16px;color:var(--tx)}
+.gdl.t b{color:var(--deep)}
+.gdl.fut{opacity:.45}
 .pop{position:fixed;border-radius:50%;pointer-events:none;z-index:50;animation:fly .9s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pop{display:none}*{transition:none!important}}
@@ -212,7 +231,7 @@ function burst(el,color){
     b.className='pop';Object.assign(b.style,{width:z+'px',height:z+'px',left:cx-z/2+'px',top:cy-z/2+'px',background:`radial-gradient(circle at 30% 30%,#fff,${color})`});
     b.style.setProperty('--dx',Math.cos(a)*d+'px');b.style.setProperty('--dy',Math.sin(a)*d-20+'px');document.body.appendChild(b);setTimeout(()=>b.remove(),950)}
 }
-const COL={neuro:'#2f6fd6',endoc:'#7c6ef0',gyn:'#22a7c4',m:'#2f5ed8',c:'#a3274a',r:'#f0b429',f:'#2f6fd6',a:'#e0a526'};
+const COL={neuro:'#2f6fd6',endoc:'#7c6ef0',gyn:'#22a7c4',m:'#2f5ed8',c:'#a3274a',r:'#8a7fd6',f:'#2f6fd6',a:'#e0a526'};
 
 /* =================== Items S1 =================== */
 const ITEMS={}; // num -> {num,t,p,l,q,note,m,sec}
@@ -293,28 +312,43 @@ function renderLog(){
 /* =================== Grind (discipline) =================== */
 const GKEY='grind.v1', KINDS=['m','c','r'];
 let gd=load(GKEY,{});
-let gview=today(); gview.setDate(1);
-let gsel=today();
+// Semaine affichée : lundi de la semaine en cours
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+let gweek=monday(today());
 const ghas=(k,x)=>!!(gd[k]&&gd[k][x]);
+const GIC={
+ m:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
+ c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
+ r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>',
+ crown:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>'};
 function gstreak(){const d=today();let n=0;const any=k=>gd[k]&&KINDS.some(x=>gd[k][x]);if(!any(keyOf(d)))d.setDate(d.getDate()-1);while(any(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
 function renderGrind(){
-  const t=today(),tk=keyOf(t),sk=keyOf(gsel),y=gview.getFullYear(),m=gview.getMonth();
-  const off=(new Date(y,m,1).getDay()+6)%7, nd=new Date(y,m+1,0).getDate();
-  let cells='',act=0,past=0,cnt={m:0,c:0,r:0};
-  for(let i=0;i<off;i++)cells+='<div class="day blank"></div>';
-  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=keyOf(dt),fut=dt>t,on=KINDS.filter(x=>ghas(k,x));on.forEach(x=>cnt[x]++);if(on.length)act++;if(!fut)past++;
-    cells+=`<button class="day${k===tk?' today':''}${k===sk?' sel':''}${fut?' future':''}${on.length===3?' full':''}" ${fut?'disabled':''} data-gday="${k}"><span class="num">${d}</span><span class="dots">${on.map(x=>`<em class="${x}"></em>`).join('')}</span></button>`}
-  const nextDis=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
-  const row=(k,c,b,s)=>{const on=ghas(sk,k);return `<button class="chk${on?' on':''}" style="--c:var(--${c})" data-g="${k}"><span class="ck">${CHECK}</span><span><b>${b}</b><small>${s}</small></span><span class="yn">${on?'Oui':'Non'}</span></button>`};
+  const t=today(),tk=keyOf(t),ROW=96,H=7*ROW+20;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(gweek);d.setDate(d.getDate()+i);return d});
+  const isCur=keyOf(gweek)===keyOf(monday(t));
+  const XS={m:30,c:50,r:70}, XC=89, XL=9;
+  let path='',h='',crowns=0,cnt={m:0,c:0,r:0};
+  // de bas (lundi) en haut (dimanche)
+  days.forEach((d,i)=>{
+    const k=keyOf(d),fut=d>t,y0=H-20-(i+1)*ROW,on=KINDS.filter(x=>ghas(k,x)),full=on.length===3;
+    on.forEach(x=>cnt[x]++);if(full)crowns++;
+    const Y={m:y0+62,c:y0+40,r:y0+62},YC=y0+48;
+    KINDS.forEach(x=>{path+=(path?' L ':'M ')+XS[x]+' '+Y[x]});path+=` L ${XC} ${YC}`;
+    const next=k===tk?KINDS.find(x=>!ghas(k,x)):null;
+    KINDS.forEach(x=>h+=`<button class="gn${ghas(k,x)?' on':''}${x===next?' next':''}" style="--k:var(--${{m:'muscu',c:'cardio',r:'revi'}[x]});left:${XS[x]}%;top:${Y[x]}px" ${fut?'disabled':''} data-gn="${k}|${x}" aria-label="${{m:'Muscu',c:'Cardio',r:'Révisions'}[x]} ${fDay.format(d)}">${GIC[x]}</button>`);
+    h+=`<span class="gcrown${full?' on':''}" style="left:${XC}%;top:${YC}px">${GIC.crown}</span>`;
+    h+=`<span class="gdl${k===tk?' t':''}${fut?' fut':''}" style="left:${XL}%;top:${y0+38}px">${cap(fWd.format(d).replace('.',''))}<b>${d.getDate()}</b></span>`;
+  });
+  const end=new Date(gweek);end.setDate(end.getDate()+6);
+  const fmt=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'});
   $('v-grind').innerHTML=`<header class="hd"><div><small>${fDay.format(t)}</small><h1>Grind</h1></div><div class="streak"><b>${gstreak()}</b><span>jours<br>d'affilée</span></div></header>
-   <div class="month"><div><h2>${fMonth.format(gview)}</h2><div class="sub">${act} / ${past} jours actifs</div></div>
-    <div class="nav"><button data-gm="-1" aria-label="Mois précédent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg></button>
-     <button data-gm="1" ${nextDis?'disabled':''} aria-label="Mois suivant"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
-   <div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>
+   <div class="month"><div><h2 style="text-transform:none">${isCur?'Cette semaine':'Semaine du '+fmt.format(gweek)}</h2><div class="sub">${fmt.format(gweek)} → ${fmt.format(end)} · ${crowns} couronne${crowns>1?'s':''}</div></div>
+    <div class="nav"><button data-gw="-1" aria-label="Semaine précédente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg></button>
+     <button data-gw="1" ${isCur?'disabled':''} aria-label="Semaine suivante"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
+   <div class="gpath"><div class="gstage" style="height:${H}px"><svg class="gtrail" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${path}" stroke="var(--trail)" stroke-width="3" stroke-dasharray="5 6" fill="none" vector-effect="non-scaling-stroke"/></svg>${h}</div></div>
    <div class="legend"><span><em style="background:var(--muscu)"></em>Muscu</span><span><em style="background:var(--cardio)"></em>Cardio</span><span><em style="background:var(--revi)"></em>Révisions</span></div>
-   <div class="dayhead"><h3>${sk===tk?"Aujourd'hui":cap(fDay.format(gsel))}</h3>${sk!==tk?'<button data-gtoday>Revenir à aujourd\'hui</button>':''}</div>
-   ${row('m','muscu','Séance de muscu','Faite ?')}${row('c','cardio','Cardio','Fait ?')}${row('r','revi','Révisions','Satisfait de ta journée ?')}
-   <div class="stats"><div class="stat"><b style="color:var(--muscu)">${cnt.m}</b><span>muscu ce mois</span></div><div class="stat"><b style="color:var(--cardio)">${cnt.c}</b><span>cardio ce mois</span></div><div class="stat"><b style="color:#c48a00">${cnt.r}</b><span>révisions OK</span></div></div>`;
+   <div class="stats"><div class="stat"><b style="color:var(--muscu)">${cnt.m}</b><span>muscu</span></div><div class="stat"><b style="color:var(--cardio)">${cnt.c}</b><span>cardio</span></div><div class="stat"><b style="color:var(--revi)">${cnt.r}</b><span>révisions OK</span></div></div>
+   <p class="hint">Touche une étape pour la cocher, même pour un jour passé (une séance finie après minuit compte pour la veille).<br>Les 3 étapes d'une journée font gagner sa couronne.</p>`;
 }
 
 /* =================== Biopass S2 =================== */
@@ -358,12 +392,10 @@ document.addEventListener('click',e=>{
     if(v){buzz();burst(tg,COL[ITEMS[n].m])}R[view]();return}
   const fl=e.target.closest('[data-filt]'); if(fl){iFilter=fl.dataset.filt;renderItems();return}
   // Grind
-  const g=e.target.closest('[data-g]');
-  if(g){const k=keyOf(gsel),x=g.dataset.g;gd[k]=gd[k]||{};gd[k][x]=!gd[k][x];if(!gd[k][x])delete gd[k][x];if(!Object.keys(gd[k]).length)delete gd[k];store(GKEY,gd);
-    const on=ghas(k,x);renderGrind();if(on){buzz();burst(document.querySelector(`[data-g="${x}"] .ck`),COL[x]);setTimeout(()=>burst(document.querySelector(`[data-gday="${k}"]`),COL[x]),140)}return}
-  const gday=e.target.closest('[data-gday]'); if(gday){gsel=parse(gday.dataset.gday);renderGrind();return}
-  const gm=e.target.closest('[data-gm]'); if(gm){gview=new Date(gview.getFullYear(),gview.getMonth()+(+gm.dataset.gm),1);renderGrind();return}
-  if(e.target.closest('[data-gtoday]')){gsel=today();gview=today();gview.setDate(1);renderGrind();return}
+  const gn=e.target.closest('[data-gn]');
+  if(gn&&!gn.disabled){const [k,x]=gn.dataset.gn.split('|');gd[k]=gd[k]||{};gd[k][x]=!gd[k][x];if(!gd[k][x])delete gd[k][x];if(!Object.keys(gd[k]).length)delete gd[k];store(GKEY,gd);
+    if(ghas(k,x))buzz();renderGrind();const nb=document.querySelector(`[data-gn="${k}|${x}"]`);if(nb&&ghas(k,x)){nb.classList.add('pop2');}return}
+  const gw=e.target.closest('[data-gw]'); if(gw){gweek.setDate(gweek.getDate()+7*(+gw.dataset.gw));renderGrind();return}
   // Biopass S2
   const sb=e.target.closest('[data-s2]');
   if(sb){const k=sb.dataset.s2,[t,id,p]=k.split(':');let def=false;if(t==='f')S2.forEach(s=>s.items.forEach(it=>{if(it.id===id)def=it.f[+p]}));
@@ -372,7 +404,7 @@ document.addEventListener('click',e=>{
 });
 
 let lastDay=todayKey();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gsel=today();gview=today();gview.setDate(1);show(view,true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}});
 
 show(view);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
