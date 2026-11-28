@@ -157,6 +157,19 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .tabs button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--mu)}
 .tabs svg{width:23px;height:23px}
 .tabs button.on{color:var(--deep)}
+.chips2{display:flex;gap:5px;flex:none}
+.tg{--c:var(--deep);font-size:10.5px;font-weight:800;padding:4px 7px;border-radius:9px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);background:#fff}
+.tg.on{background:var(--c);border-color:var(--c);color:#fff}
+.lday{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 14px;display:flex;flex-direction:column;gap:6px}
+.lday.today{border-color:#a9c6f1;box-shadow:0 10px 24px -18px rgba(47,111,214,.6)}
+.ldh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ldh h3{margin:0;font-family:var(--display);font-size:17px}
+.ldh span{font-size:12px;color:var(--mu);font-weight:800;white-space:nowrap}
+.lsec{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);display:flex;align-items:center;gap:6px;margin-top:6px}
+.lsec i{width:7px;height:7px;border-radius:50%}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:13px;font-weight:700}
+.lrow .nm em{font-style:normal;color:var(--c);font-weight:800;margin-right:5px}
+.lempty{margin:2px 0;font-size:12.5px;color:var(--mu);font-weight:600;line-height:1.5}
 .pop{position:fixed;border-radius:50%;pointer-events:none;z-index:50;animation:fly .9s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pop{display:none}*{transition:none!important}}
@@ -164,11 +177,13 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 </head>
 <body>
 <main class="wrap" id="v-items"></main>
+<main class="wrap" id="v-log" hidden></main>
 <main class="wrap" id="v-grind" hidden></main>
 <main class="wrap" id="v-s2" hidden></main>
 
 <nav class="tabs">
   <button data-go="v-items" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12H12z" fill="currentColor" stroke="none"/></svg>Items</button>
+  <button data-go="v-log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10a2 2 0 0 1 2 2v15l-3-2-3 2-3-2-3 2v-15a2 2 0 0 1 0 0z"/><path d="M9 9h6M9 13h4"/></svg>Journal</button>
   <button data-go="v-grind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Grind</button>
   <button data-go="v-s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Biopass S2</button>
 </nav>
@@ -205,7 +220,17 @@ let st=load(KEY,{});
 st.items=st.items||{}; st.tasks=st.tasks||{};
 const save=()=>store(KEY,st);
 const iget=(n,k)=>{const o=st.items[n];return o&&k in o?o[k]:ITEMS[n][k]};
-const iset=(n,k,v)=>{st.items[n]=st.items[n]||{};st.items[n][k]=v};
+const iset=(n,k,v)=>{st.items[n]=st.items[n]||{};st.items[n][k]=v;logItem(n,k,v)};
+// Journal : st.log = { 'AAAA-MM-JJ': { num: {l:true, q:true} } }
+st.log=st.log||{};
+function logItem(n,k,v){
+  const d=keyOf(new Date());
+  if(v){st.log[d]=st.log[d]||{};st.log[d][n]=st.log[d][n]||{};st.log[d][n][k]=true}
+  else{ // on retire la coche du jour le plus récent où elle apparaît
+    const day=Object.keys(st.log).sort().reverse().find(x=>st.log[x][n]&&st.log[x][n][k]);
+    if(day){delete st.log[day][n][k];if(!Object.keys(st.log[day][n]).length)delete st.log[day][n];if(!Object.keys(st.log[day]).length)delete st.log[day]}
+  }
+}
 
 let iFilter='all';
 function renderItems(){
@@ -240,6 +265,27 @@ function renderItems(){
       <div class="irow hdr"><span style="text-align:left">Item</span><span>Lu</span><span>QCM</span></div>${body}</section>`;
   });
   $('v-items').innerHTML=h;
+}
+
+/* =================== Journal =================== */
+function renderLog(){
+  const tk=todayKey();
+  const days=Object.keys(st.log).sort().reverse();
+  const tot=d=>{const o=st.log[d]||{};return {n:Object.keys(o).length,l:Object.values(o).filter(x=>x.l).length,q:Object.values(o).filter(x=>x.q).length}};
+  const week=(()=>{let l=0,q=0;const d=today();for(let i=0;i<7;i++){const t=tot(keyOf(d));l+=t.l;q+=t.q;d.setDate(d.getDate()-1)}return {l,q}})();
+  const dayCard=(d,isT)=>{
+    const o=st.log[d]||{},nums=Object.keys(o).map(Number),t=tot(d);
+    const rows=MATIERES.map(m=>{const its=nums.filter(n=>ITEMS[n]&&ITEMS[n].m===m.id);if(!its.length)return '';
+      return `<div class="lsec"><i style="background:var(--${m.id})"></i>${m.n}</div>`+its.map(n=>`<div class="lrow" style="--c:var(--${m.id})"><span class="nm"><em>${n}</em>${ITEMS[n].t}</span>
+        <span class="chips2">${o[n].l?`<span class="tg on" style="--c:var(--${m.id})">Lu</span>`:''}${o[n].q?`<span class="tg on" style="--c:var(--${m.id})">QCM</span>`:''}</span></div>`).join('')}).join('');
+    return `<section class="lday${isT?' today':''}"><div class="ldh"><h3>${isT?"Aujourd'hui":cap(fDay.format(parse(d)))}</h3><span>${t.n?`${t.l} lu${t.l>1?'s':''} · ${t.q} QCM`:''}</span></div>
+      ${rows||`<p class="lempty">${isT?'Rien de coché pour l\'instant. Coche tes items dans l\'onglet Items : ils apparaîtront ici.':''}</p>`}</section>`;
+  };
+  let h=`<header class="hd"><div><small>${fDay.format(today())}</small><h1>Mon journal</h1></div><span class="pill">${week.l+week.q} coches en 7 jours</span></header>
+    <div class="cnt"><div><b>${tot(tk).l}</b><span>items lus aujourd'hui</span></div><div><b>${tot(tk).q}</b><span>QCM faits aujourd'hui</span></div></div>
+    ${dayCard(tk,true)}${days.filter(d=>d!==tk).map(d=>dayCard(d,false)).join('')}
+    <p class="hint">Chaque item coché dans l'onglet Items est noté au jour où tu l'as coché.<br>Le journal démarre aujourd'hui : les coches d'avant ne sont pas datées.</p>`;
+  $('v-log').innerHTML=h;
 }
 
 /* =================== Grind (discipline) =================== */
@@ -295,7 +341,7 @@ function renderS2(){
 }
 
 /* =================== Navigation & clics =================== */
-const R={'v-items':renderItems,'v-grind':renderGrind,'v-s2':renderS2};
+const R={'v-items':renderItems,'v-log':renderLog,'v-grind':renderGrind,'v-s2':renderS2};
 let view='v-items'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
 if(!R[view])view='v-items';
 function show(v,keep){view=v;document.querySelectorAll('main.wrap').forEach(m=>m.hidden=m.id!==v);
