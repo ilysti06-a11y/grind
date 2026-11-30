@@ -49,6 +49,44 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--c);flex:none;display:grid;place-items:center;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
 .ck svg{width:14px;height:14px;stroke:#fff;opacity:0}
 
+/* ---- Planning ---- */
+.days{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:2px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:4px max(16px,env(safe-area-inset-left,0px))}
+.days::-webkit-scrollbar{display:none}
+.dy{flex:none;width:52px;padding:8px 0 7px;border-radius:15px;background:var(--card);border:1px solid var(--line);text-align:center;font-size:10.5px;color:var(--mu);font-weight:800}
+.dy b{display:block;font-size:17px;color:var(--tx);font-family:var(--display);line-height:1.2}
+.dy i{display:block;width:5px;height:5px;border-radius:50%;margin:3px auto 0}
+.dy.done i{background:var(--sun)}
+.dy.part i{background:#b9d3f7}
+.dy.today{border-color:var(--deep)}
+.dy.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.dy.on b{color:#fff}
+.dy.off{opacity:.55}
+.dy.exam{border-color:#c98a12;color:#8a5a00}
+.pinfo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--mu)}
+.pinfo b{font-family:var(--display);font-size:17px;color:var(--tx)}
+.pinfo.good b{color:#2c7a58}
+.pinfo.warn{background:#f6e2dc;border-color:#e6b3a6}
+.pinfo.warn b{color:#a3274a}
+.dayprog{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.bar{flex:1;height:10px;border-radius:10px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--deep),#7fb8f6);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.dayprog span{font-size:12.5px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.task{--c:var(--deep);display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;width:100%}
+.task.on .ck{background:var(--c);transform:scale(1.06)}
+.task.on .ck svg{opacity:1}
+.task .t{font-size:13.5px;font-weight:700;line-height:1.3;min-width:0;flex:1}
+.task .t small{display:block;font-weight:600;color:var(--mu);font-size:11.5px;margin-top:2px}
+.task.on .t{opacity:.55}
+.task.on .t span{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.late{background:#f6ead0;border:1px solid #e3cd96;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.late .lh{font-weight:800;font-size:14px;color:#6b4c00}
+.late .lh small{display:block;font-size:11.5px;font-weight:700;color:#9a7a2a;margin-top:2px}
+.late .lst{display:flex;flex-direction:column;gap:7px}
+.rep{align-self:flex-start;font-size:12.5px;font-weight:800;color:var(--deep);padding:9px 13px;border-radius:12px;background:var(--soft);text-align:left}
+.rep.armed{background:var(--deep);color:#fff}
+.late .rep{background:#fff;border:1.5px solid #d9b84e;color:#6b4c00}
+.late .rep.armed{background:#6b4c00;color:#fff;border-color:#6b4c00}
+
 /* ---- Items ---- */
 .items{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ith0{display:flex;gap:18px;flex-wrap:wrap}
@@ -206,12 +244,14 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 </style>
 </head>
 <body>
+<main class="wrap" id="v-plan" hidden></main>
 <main class="wrap" id="v-items"></main>
 <main class="wrap" id="v-log" hidden></main>
 <main class="wrap" id="v-grind" hidden></main>
 <main class="wrap" id="v-s2" hidden></main>
 
 <nav class="tabs">
+  <button data-go="v-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Planning</button>
   <button data-go="v-items" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12H12z" fill="currentColor" stroke="none"/></svg>Items</button>
   <button data-go="v-log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10a2 2 0 0 1 2 2v15l-3-2-3 2-3-2-3 2v-15a2 2 0 0 1 0 0z"/><path d="M9 9h6M9 13h4"/></svg>Journal</button>
   <button data-go="v-grind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Grind</button>
@@ -385,10 +425,162 @@ function renderS2(){
   $('v-s2').innerHTML=h;
 }
 
+/* =================== Planning =================== */
+const PC=PLAN_CFG;
+const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const fmtMin=m=>m>=60?`${Math.floor(m/60)}h${m%60?pad(m%60):''}`:`${m} min`;
+const r5=x=>Math.max(10,Math.round(x/5)*5);
+function dayCfg(k){
+  const wd=parse(k).getDay();
+  if(k<=PC.stageEnd&&wd>=1&&wd<=5)return {kind:'stage',...PC.stage};
+  if(wd===0||wd===6)return {kind:'weekend',...PC.weekend};
+  return {kind:'free',...PC.free};
+}
+// Travail restant pour un item : pas lu = lecture + QCM ; lu sans QCM = la moitié du temps de lecture
+function remaining(n){
+  const l=iget(n,'l'),q=iget(n,'q');if(l&&q)return null;
+  const read=(ITEMS[n].p||PC.defaultPages)*PC.minPerPage;
+  if(!l&&q)return {kind:'read',mins:r5(read)};
+  if(!l)return {kind:'full',mins:r5(read*(1+PC.qcmRatio))};
+  return {kind:'qcm',mins:r5(read*PC.qcmRatio)};
+}
+const satisfied=t=>t.kind==='full'?(iget(t.num,'l')&&iget(t.num,'q')):t.kind==='read'?iget(t.num,'l'):iget(t.num,'q');
+function setFlags(t,v){if(t.kind==='full'){iset(t.num,'l',v);iset(t.num,'q',v)}else if(t.kind==='read')iset(t.num,'l',v);else iset(t.num,'q',v)}
+const planTasks=()=>st.plan.days.flatMap(d=>d.tasks);
+const findTask=id=>id.endsWith('|anc')?{id,anc:true,d:id.slice(0,10)}:planTasks().find(t=>t.id===id);
+function pDone(t){
+  if(t.anc)return !!st.tasks[t.id];
+  if(satisfied(t))return true;
+  return t.parts>1&&!!st.tasks[t.id];
+}
+// File d'attente : les matières en alternance ; dans chaque matière, d'abord ce qui reste à lire, puis ce qui attend ses QCM
+function planQueue(doneMin){
+  const per=MATIERES.map(m=>{const a=[],b=[];
+    m.secs.forEach(s=>s.items.forEach(x=>{const n=x[0],r=remaining(n);if(!r)return;
+      const left=Math.max(10,r.mins-(doneMin[n+'|'+r.kind]||0));if(r.mins-(doneMin[n+'|'+r.kind]||0)<=0)return;
+      (r.kind==='qcm'?b:a).push({num:n,kind:r.kind,left})}));
+    return [...a,...b]});
+  const out=[];while(per.some(q=>q.length))per.forEach(q=>{if(q.length)out.push(q.shift())});
+  return out;
+}
+function planGenerate(from,doneMin,todayKept,partCount){
+  const queue=planQueue(doneMin),days=[];
+  for(let k=from;k<=PC.last;k=addDays(k,1)){
+    const c=dayCfg(k),tasks=[];let rem=c.total-c.anc;
+    if(k===from)(todayKept||[]).forEach(t=>{tasks.push(t);rem-=t.m});
+    const put=(u,m)=>{const key=u.num+'|'+u.kind;partCount[key]=(partCount[key]||0)+1;
+      tasks.push({id:`${k}|${u.num}|${u.kind}|${partCount[key]}`,d:k,num:u.num,kind:u.kind,m,part:1,parts:1})};
+    while(queue.length&&rem>=20){
+      let idx=0,u=queue[0];
+      if(u.left>rem+15){
+        const take=Math.floor(rem/5)*5;
+        if(take>=30&&u.left-take>=20){put(u,take);u.left-=take;rem=0;break}
+        idx=queue.findIndex(x=>x.left<=rem+15);if(idx<0)break;u=queue[idx];
+      }
+      put(u,u.left);rem-=u.left;queue.splice(idx,1);
+    }
+    days.push({d:k,kind:c.kind,total:c.total,anc:c.anc,tasks});
+  }
+  return {days,over:queue.reduce((a,u)=>a+u.left,0)};
+}
+function planLabel(days){
+  const g={};days.forEach(d=>d.tasks.forEach(t=>{(g[t.num+'|'+t.kind]=g[t.num+'|'+t.kind]||[]).push(t)}));
+  Object.values(g).forEach(a=>a.forEach((t,i)=>{t.part=i+1;t.parts=a.length}));
+}
+const planFrom=()=>{const tk=todayKey();return tk<PC.start?PC.start:tk>PC.last?PC.last:tk};
+function planReplan(){
+  const from=planFrom(),old=st.plan.days;
+  const past=old.filter(d=>d.d<from).map(d=>({...d,tasks:d.tasks.filter(pDone)}));
+  const td=old.find(d=>d.d===from),kept=td?td.tasks.filter(pDone):[];
+  const doneMin={},partCount={};
+  [...past.flatMap(d=>d.tasks),...kept].forEach(t=>{const key=t.num+'|'+t.kind;partCount[key]=(partCount[key]||0)+1;if(!satisfied(t))doneMin[key]=(doneMin[key]||0)+t.m});
+  const g=planGenerate(from,doneMin,kept,partCount),days=[...past,...g.days];
+  planLabel(days);st.plan={v:1,days,over:g.over};save();
+}
+(function(){if(st.plan&&st.plan.v===1)return;
+  const g=planGenerate(planFrom(),{},[],{});planLabel(g.days);st.plan={v:1,days:g.days,over:g.over};save()})();
+
+const KIND_LABEL={stage:'Soirée de stage',weekend:'Week-end',free:'Journée libre'};
+const fLong=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+let psel=null,repArm=false,repT=null;
+function ptaskHTML(t,showDate){
+  const day=showDate?cap(fDay.format(parse(t.d)))+' · ':'';
+  if(t.anc)return `<div class="task${pDone(t)?' on':''}" style="--c:var(--sun)" data-ptask="${t.id}" role="button" tabindex="0"><span class="ck">${CHECK}</span>
+    <span class="t"><span>Ancrages Hippocampus</span><small>${day}${fmtMin(t.m)} · relire les corrections</small></span></div>`;
+  const it=ITEMS[t.num],c=`var(--${it.m})`;
+  const what=t.kind==='full'?'Lecture + QCM Hippocampus':t.kind==='read'?'Lecture':'QCM Hippocampus';
+  const part=t.parts>1?` · partie ${t.part}/${t.parts}`:'';
+  const pages=t.kind!=='qcm'&&t.parts<2&&it.p?` · ${it.p} p.`:'';
+  return `<div class="task${pDone(t)?' on':''}" style="--c:${c}" data-ptask="${t.id}" role="button" tabindex="0"><span class="ck">${CHECK}</span>
+    <span class="t"><span>${it.num} · ${it.t}</span><small>${day}${what}${part} · ${fmtMin(t.m)}${pages}</small></span>
+    <span class="chips2"><button class="tg${iget(it.num,'l')?' on':''}" style="--c:${c}" data-it="${it.num}|l">Lu</button><button class="tg${iget(it.num,'q')?' on':''}" style="--c:${c}" data-it="${it.num}|q">QCM</button></span></div>`;
+}
+function planStats(){
+  const tk=todayKey();let remMin=0,lastWork=null,late=[];
+  st.plan.days.forEach(d=>d.tasks.forEach(t=>{if(pDone(t))return;remMin+=t.m;if(d.d<tk)late.push(t);else lastWork=d.d}));
+  return {remMin,lastWork,late};
+}
+function renderPlan(){
+  const tk=todayKey(),days=st.plan.days,lastD=days[days.length-1].d;
+  if(!psel)psel=tk<days[0].d?days[0].d:tk>lastD?lastD:tk;
+  const day=days.find(d=>d.d===psel),isT=psel===tk;
+  const ancT=day?{id:`${psel}|anc`,anc:true,d:psel,m:day.anc}:null;
+  const ts=day?[...day.tasks,ancT]:[],done=ts.filter(pDone).length,total=day?day.tasks.reduce((a,t)=>a+t.m,0)+day.anc:0;
+  const S=planStats(),strip=[...days.map(d=>d.d),...Object.keys(EXAMS)];
+  // bilan du programme
+  let info='';
+  if(S.remMin===0&&!S.late.length)info=`<div class="pinfo good"><b>Tout le programme est fait</b><span>Lu et QCM Hippocampus terminés. Il reste les ancrages jusqu'aux partiels.</span></div>`;
+  else{
+    const margin=S.lastWork?Math.round((parse(PC.deadline)-parse(S.lastWork))/864e5):0;
+    const bad=st.plan.over>0||(S.lastWork&&S.lastWork>PC.deadline);
+    info=`<div class="pinfo${bad?' warn':' good'}"><b>${bad?'Fin prévue après le '+fLong.format(parse(PC.deadline)):S.lastWork?'Programme fini le '+fLong.format(parse(S.lastWork)):'Programme à replanifier'}</b>
+      <span>${bad?'Il manque du temps : allège les ancrages ou ajoute des heures. ':S.lastWork?`${margin} jour${margin>1?'s':''} de marge avant le ${fLong.format(parse(PC.deadline))}. `:''}${fmtMin(S.remMin)} de travail restant.${S.late.length?' Cette date ne compte pas les tâches en retard : replanifie-les.':''}</span></div>`;
+  }
+  let h=`<header class="hd"><div><small>${cap(fDay.format(parse(psel)))}</small><h1>${isT?'Ma journée':psel<tk?'Journée passée':'À venir'}</h1></div>
+    <span class="pill">${EXAMS[psel]?'Partiels':day?fmtMin(total):'Libre'}</span></header>
+   <div class="days" id="pdays">${strip.map(k=>{const d=days.find(x=>x.d===k),n=d?[...d.tasks,{id:k+'|anc',anc:true}].filter(pDone).length:0,all=d?d.tasks.length+1:0;
+     const dt=parse(k),cls=['dy',k===psel?'on':'',k===tk?'today':'',EXAMS[k]?'exam':'',n&&n===all?'done':n?'part':''].join(' ');
+     return `<button class="${cls}" data-pday="${k}">${fWd.format(dt).replace('.','')}<b>${dt.getDate()}</b><i></i></button>`}).join('')}</div>
+   ${info}`;
+  if(isT&&S.late.length){
+    const lm=S.late.reduce((a,t)=>a+t.m,0);
+    h+=`<div class="late"><div class="lh">Tâches à rattraper<small>${S.late.length} tâche${S.late.length>1?'s':''} · ${fmtMin(lm)} en retard</small></div>
+      <div class="lst">${S.late.map(t=>ptaskHTML(t,true)).join('')}</div>
+      <button class="rep${repArm?' armed':''}" data-replan>${repArm?'Confirmer : replacer ces tâches dans les prochains jours':'Replanifier à partir d\'aujourd\'hui'}</button></div>`;
+  }
+  if(EXAMS[psel])h+=`<div class="empty"><b>${EXAMS[psel]}</b>Neurologie, gynéco-obstétrique, endocrinologie et nutrition.</div>`;
+  else if(!day)h+=`<div class="empty"><b>Journée libre</b>Rien au planning.</div>`;
+  else{
+    h+=`<div class="dayprog"><div class="bar"><i style="width:${done/ts.length*100}%"></i></div><span>${done} / ${ts.length}</span></div>
+      <p class="hint" style="text-align:left;margin:-4px 2px 0">${KIND_LABEL[day.kind]} · ${fmtMin(day.total)} de dispo, dont ${day.anc} min d'ancrages</p>`;
+    if(!day.tasks.length)h+=`<div class="empty" style="padding:14px"><b style="font-size:16px">Pas de nouveau chapitre</b>Juste tes ancrages Hippocampus.</div>`;
+    MATIERES.forEach(m=>{const g=day.tasks.filter(t=>ITEMS[t.num].m===m.id);if(!g.length)return;
+      h+=`<div class="sec"><i style="background:var(--${m.id})"></i>${m.n} · ${fmtMin(g.reduce((a,t)=>a+t.m,0))}</div>`+g.map(t=>ptaskHTML(t)).join('')});
+    h+=`<div class="sec"><i style="background:var(--sun)"></i>Chaque jour</div>`+ptaskHTML(ancT);
+  }
+  h+=`<button class="rep${repArm&&!S.late.length?' armed':''}" style="align-self:center;margin-top:6px" data-replan>${repArm&&!S.late.length?'Confirmer : recalculer le planning':'Recalculer le planning'}</button>
+    <p class="hint">Hypothèses : lecture ${PC.minPerPage} min par page, QCM Hippocampus = ${Math.round(PC.qcmRatio*100)} % du temps de lecture (un chapitre déjà lu coûte donc la moitié), soirs de stage ${fmtMin(PC.stage.total)}, jours libres ${fmtMin(PC.free.total)}, week-end ${fmtMin(PC.weekend.total)}.<br>« Recalculer » refait les prochains jours d'après ce qui est coché dans Items.</p>`;
+  $('v-plan').innerHTML=h;
+  const on=$('pdays').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function togglePTask(id){
+  const t=findTask(id);if(!t)return;const was=pDone(t);
+  if(t.anc){if(was)delete st.tasks[id];else st.tasks[id]=true}
+  else if(!was){
+    if(t.parts>1){st.tasks[id]=true;if(planTasks().filter(x=>x.num===t.num&&x.kind===t.kind).every(x=>st.tasks[x.id]))setFlags(t,true)}
+    else setFlags(t,true);
+  }else{
+    if(t.parts>1)delete st.tasks[id];
+    if(satisfied(t)||t.parts<=1)setFlags(t,false);
+  }
+  save();
+}
+
 /* =================== Navigation & clics =================== */
-const R={'v-items':renderItems,'v-log':renderLog,'v-grind':renderGrind,'v-s2':renderS2};
-let view='v-items'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
-if(!R[view])view='v-items';
+const R={'v-plan':renderPlan,'v-items':renderItems,'v-log':renderLog,'v-grind':renderGrind,'v-s2':renderS2};
+let view='v-plan'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
+if(!R[view])view='v-plan';
+if(!st.planSeen){view='v-plan';st.planSeen=1;save()}
 function show(v,keep){view=v;document.querySelectorAll('main.wrap').forEach(m=>m.hidden=m.id!==v);
   document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
   try{localStorage.setItem('ilyes.view',v)}catch(e){}
@@ -399,6 +591,13 @@ document.addEventListener('click',e=>{
   const tg=e.target.closest('[data-it]');
   if(tg){e.stopPropagation();const [n,k]=tg.dataset.it.split('|');const v=!iget(+n,k);iset(+n,k,v);save();
     if(v){buzz();burst(tg,COL[ITEMS[n].m])}R[view]();return}
+  const pt=e.target.closest('[data-ptask]');
+  if(pt){const id=pt.dataset.ptask,t=findTask(id),was=pDone(t);togglePTask(id);renderPlan();
+    if(!was){buzz();const ck=document.querySelector(`[data-ptask="${id}"] .ck`);burst(ck,t.anc?'#f5b83d':COL[ITEMS[t.num].m])}return}
+  const pd=e.target.closest('[data-pday]'); if(pd){psel=pd.dataset.pday;renderPlan();return}
+  if(e.target.closest('[data-replan]')){
+    if(!repArm){repArm=true;renderPlan();clearTimeout(repT);repT=setTimeout(()=>{repArm=false;if(view==='v-plan')renderPlan()},5000);return}
+    repArm=false;clearTimeout(repT);planReplan();psel=null;buzz();renderPlan();return}
   const fl=e.target.closest('[data-filt]'); if(fl){iFilter=fl.dataset.filt;renderItems();return}
   // Grind
   const gn=e.target.closest('[data-gn]');
@@ -413,8 +612,10 @@ document.addEventListener('click',e=>{
     if(nv){buzz();burst(document.querySelector(`[data-s2="${k}"]`),t==='f'?COL.f:COL.a)}return}
 });
 
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ptask]')){e.preventDefault();e.target.click()}});
+
 let lastDay=todayKey();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());psel=null;show(view,true)}});
 
 show(view);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});

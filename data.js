@@ -132,3 +132,19 @@ const S2 = [
     {id:'epid',  n:'Épidémiologie',         f:[false]},
   ]},
 ];
+
+// Hypothèses du planning (modifiables) : minutes de travail par jour, ancrages Hippocampus compris
+const EXAMS = { '2027-01-07': 'Partiels (jour 1)', '2027-01-08': 'Partiels (jour 2)' };
+
+const PLAN_CFG = {
+  start: '2026-11-30',      // début du planning
+  deadline: '2026-12-23',   // tout lu + QCM Hippocampus fait
+  last: '2027-01-06',       // dernier jour affiché (partiels le 7 et 8)
+  stageEnd: '2026-12-04',   // dernière soirée de stage
+  minPerPage: 3,            // lecture : minutes par page
+  qcmRatio: 0.5,            // QCM Hippocampus = la moitié du temps de lecture
+  defaultPages: 10,         // si le nombre de pages n'est pas connu
+  stage:   { total: 150, anc: 30 },  // soirs de stage (lundi à vendredi)
+  weekend: { total: 300, anc: 45 },  // samedi et dimanche
+  free:    { total: 270, anc: 45 },  // jours libres en semaine
+};
