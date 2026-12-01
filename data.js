@@ -133,7 +133,7 @@ const S2 = [
   ]},
 ];
 
-// Hypothèses du planning (modifiables) : minutes de travail par jour, ancrages Hippocampus compris
+// Hypothèses du planning (modifiables) : minutes par jour pour les chapitres (work) et pour les ancrages Hippocampus (anc), en plus l'un de l'autre
 const EXAMS = { '2027-01-07': 'Partiels (jour 1)', '2027-01-08': 'Partiels (jour 2)' };
 
 const PLAN_CFG = {
@@ -144,7 +144,8 @@ const PLAN_CFG = {
   minPerPage: 3,            // lecture : minutes par page
   qcmRatio: 0.5,            // QCM Hippocampus = la moitié du temps de lecture
   defaultPages: 10,         // si le nombre de pages n'est pas connu
-  stage:   { total: 150, anc: 30 },  // soirs de stage (lundi à vendredi)
-  weekend: { total: 300, anc: 45 },  // samedi et dimanche
-  free:    { total: 270, anc: 45 },  // jours libres en semaine
+  stage:   { work: 120, anc: 120 },  // soirs de stage (lundi à vendredi) : chapitres + ancrages
+  weekend: { work: 255, anc: 120 },  // samedi et dimanche
+  free:    { work: 225, anc: 120 },  // jours libres en semaine
+  sunday:  { work: 0,   anc: 120 },  // dimanche libre : seulement les ancrages
 };

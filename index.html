@@ -432,9 +432,8 @@ const fmtMin=m=>m>=60?`${Math.floor(m/60)}h${m%60?pad(m%60):''}`:`${m} min`;
 const r5=x=>Math.max(10,Math.round(x/5)*5);
 function dayCfg(k){
   const wd=parse(k).getDay();
-  if(k<=PC.stageEnd&&wd>=1&&wd<=5)return {kind:'stage',...PC.stage};
-  if(wd===0||wd===6)return {kind:'weekend',...PC.weekend};
-  return {kind:'free',...PC.free};
+  const c=k<=PC.stageEnd&&wd>=1&&wd<=5?['stage',PC.stage]:wd===0?['sunday',PC.sunday]:wd===6?['weekend',PC.weekend]:['free',PC.free];
+  return {kind:c[0],work:c[1].work,anc:c[1].anc,total:c[1].work+c[1].anc};
 }
 // Travail restant pour un item : pas lu = lecture + QCM ; lu sans QCM = la moitié du temps de lecture
 function remaining(n){
@@ -495,12 +494,15 @@ function planReplan(){
   const doneMin={},partCount={};
   [...past.flatMap(d=>d.tasks),...kept].forEach(t=>{const key=t.num+'|'+t.kind;partCount[key]=(partCount[key]||0)+1;if(!satisfied(t))doneMin[key]=(doneMin[key]||0)+t.m});
   const g=planGenerate(from,doneMin,kept,partCount),days=[...past,...g.days];
-  planLabel(days);st.plan={v:1,days,over:g.over};save();
+  planLabel(days);st.plan={v:3,days,over:g.over};save();
 }
-(function(){if(st.plan&&st.plan.v===1)return;
-  const g=planGenerate(planFrom(),{},[],{});planLabel(g.days);st.plan={v:1,days:g.days,over:g.over};save()})();
+(function(){
+  if(st.plan&&st.plan.v>=3)return;
+  if(st.plan){planReplan();return} // ancien planning : on recalcule à partir d'aujourd'hui avec les nouvelles règles
+  const g=planGenerate(planFrom(),{},[],{});planLabel(g.days);st.plan={v:3,days:g.days,over:g.over};save();
+})();
 
-const KIND_LABEL={stage:'Soirée de stage',weekend:'Week-end',free:'Journée libre'};
+const KIND_LABEL={stage:'Soirée de stage',weekend:'Samedi',free:'Jour libre',sunday:'Dimanche libre'};
 const fLong=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 let psel=null,repArm=false,repT=null;
 function ptaskHTML(t,showDate){
@@ -552,14 +554,14 @@ function renderPlan(){
   else if(!day)h+=`<div class="empty"><b>Journée libre</b>Rien au planning.</div>`;
   else{
     h+=`<div class="dayprog"><div class="bar"><i style="width:${done/ts.length*100}%"></i></div><span>${done} / ${ts.length}</span></div>
-      <p class="hint" style="text-align:left;margin:-4px 2px 0">${KIND_LABEL[day.kind]} · ${fmtMin(day.total)} de dispo, dont ${day.anc} min d'ancrages</p>`;
-    if(!day.tasks.length)h+=`<div class="empty" style="padding:14px"><b style="font-size:16px">Pas de nouveau chapitre</b>Juste tes ancrages Hippocampus.</div>`;
+      <p class="hint" style="text-align:left;margin:-4px 2px 0">${KIND_LABEL[day.kind]} · ${day.kind==='sunday'?`seulement ${fmtMin(day.anc)} d'ancrages`:`${fmtMin(day.total)} de dispo : ${fmtMin(day.total-day.anc)} de chapitres + ${fmtMin(day.anc)} d'ancrages`}</p>`;
+    if(!day.tasks.length)h+=`<div class="empty" style="padding:14px"><b style="font-size:16px">${day.kind==='sunday'?'Dimanche libre':'Pas de nouveau chapitre'}</b>Juste tes ancrages Hippocampus.</div>`;
     MATIERES.forEach(m=>{const g=day.tasks.filter(t=>ITEMS[t.num].m===m.id);if(!g.length)return;
       h+=`<div class="sec"><i style="background:var(--${m.id})"></i>${m.n} · ${fmtMin(g.reduce((a,t)=>a+t.m,0))}</div>`+g.map(t=>ptaskHTML(t)).join('')});
     h+=`<div class="sec"><i style="background:var(--sun)"></i>Chaque jour</div>`+ptaskHTML(ancT);
   }
   h+=`<button class="rep${repArm&&!S.late.length?' armed':''}" style="align-self:center;margin-top:6px" data-replan>${repArm&&!S.late.length?'Confirmer : recalculer le planning':'Recalculer le planning'}</button>
-    <p class="hint">Hypothèses : lecture ${PC.minPerPage} min par page, QCM Hippocampus = ${Math.round(PC.qcmRatio*100)} % du temps de lecture (un chapitre déjà lu coûte donc la moitié), soirs de stage ${fmtMin(PC.stage.total)}, jours libres ${fmtMin(PC.free.total)}, week-end ${fmtMin(PC.weekend.total)}.<br>« Recalculer » refait les prochains jours d'après ce qui est coché dans Items.</p>`;
+    <p class="hint">Hypothèses : lecture ${PC.minPerPage} min par page, QCM Hippocampus = ${Math.round(PC.qcmRatio*100)} % du temps de lecture (un chapitre déjà lu coûte donc la moitié), chapitres par jour : soirs de stage ${fmtMin(PC.stage.work)}, jours libres ${fmtMin(PC.free.work)}, samedi ${fmtMin(PC.weekend.work)}, dimanche libre. Plus ${fmtMin(PC.stage.anc)} d'ancrages chaque jour, dimanche compris.<br>« Recalculer » refait les prochains jours d'après ce qui est coché dans Items.</p>`;
   $('v-plan').innerHTML=h;
   const on=$('pdays').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
 }
