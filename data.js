@@ -138,7 +138,9 @@ const EXAMS = { '2027-01-07': 'Partiels (jour 1)', '2027-01-08': 'Partiels (jour
 
 const PLAN_CFG = {
   start: '2026-11-30',      // début du planning
-  deadline: '2026-12-23',   // tout lu + QCM Hippocampus fait
+  deadline: '2026-12-23',   // tout lu + QCM Hippocampus fait : le travail est étalé jusqu'à cette date
+  first: 93,                // chapitre prioritaire (compressions médullaires, queue de cheval)
+  firstDay: '2026-12-04',   // ... commencé vendredi 4 déc.
   last: '2027-01-06',       // dernier jour affiché (partiels le 7 et 8)
   stageEnd: '2026-12-04',   // dernière soirée de stage
   minPerPage: 3,            // lecture : minutes par page

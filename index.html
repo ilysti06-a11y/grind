@@ -462,11 +462,17 @@ function planQueue(doneMin){
   const out=[];while(per.some(q=>q.length))per.forEach(q=>{if(q.length)out.push(q.shift())});
   return out;
 }
-function planGenerate(from,doneMin,todayKept,partCount){
+// Simulation du planning : f = part de la capacité utilisée après le jour de stage (pour finir à la date de fin)
+function planSim(from,doneMin,todayKept,partCount,f){
   const queue=planQueue(doneMin),days=[];
+  let leftAtEnd=null;
   for(let k=from;k<=PC.last;k=addDays(k,1)){
     const c=dayCfg(k),tasks=[];let rem=c.total-c.anc;
+    if(k>PC.stageEnd&&k<PC.deadline)rem=Math.round(rem*f/5)*5;
     if(k===from)(todayKept||[]).forEach(t=>{tasks.push(t);rem-=t.m});
+    // le chapitre prioritaire ne commence qu'au jour prévu
+    let held=null;if(k<PC.firstDay){const i=queue.findIndex(u=>u.num===PC.first);if(i>=0)held=queue.splice(i,1)[0]}
+    if(k===PC.firstDay){const i=queue.findIndex(u=>u.num===PC.first);if(i>0)queue.unshift(...queue.splice(i,1))}
     const put=(u,m)=>{const key=u.num+'|'+u.kind;partCount[key]=(partCount[key]||0)+1;
       tasks.push({id:`${k}|${u.num}|${u.kind}|${partCount[key]}`,d:k,num:u.num,kind:u.kind,m,part:1,parts:1})};
     while(queue.length&&rem>=20){
@@ -478,9 +484,28 @@ function planGenerate(from,doneMin,todayKept,partCount){
       }
       put(u,u.left);rem-=u.left;queue.splice(idx,1);
     }
+    if(held)queue.unshift(held);
     days.push({d:k,kind:c.kind,total:c.total,anc:c.anc,tasks});
+    if(k===PC.deadline)leftAtEnd=queue.reduce((x,u)=>x+u.left,0);
+    if(k>=PC.deadline&&!queue.length)break;
   }
-  return {days,over:queue.reduce((a,u)=>a+u.left,0)};
+  return {days,over:queue.reduce((x,u)=>x+u.left,0),leftAtEnd:leftAtEnd??0};
+}
+function planGenerate(from,doneMin,todayKept,partCount){
+  const full=k=>{const c=dayCfg(k);return c.total-c.anc};
+  const W=planQueue(doneMin).reduce((x,u)=>x+u.left,0),keptMin=(todayKept||[]).reduce((x,t)=>x+t.m,0);
+  let stageMin=0,cap=0;
+  for(let k=from;k<=PC.deadline;k=addDays(k,1)){
+    const m=full(k)-(k===from?keptMin:0);
+    if(k<=PC.stageEnd)stageMin+=m;else cap+=m;
+  }
+  // plus petit f qui termine avant la date de fin (recherche par dichotomie)
+  let lo=0,hi=1;
+  if(cap>0&&planSim(from,doneMin,todayKept,{},1).leftAtEnd===0){
+    for(let i=0;i<25;i++){const mid=(lo+hi)/2;if(planSim(from,doneMin,todayKept,{},mid).leftAtEnd===0)hi=mid;else lo=mid}
+  }
+  const r=planSim(from,doneMin,todayKept,partCount,cap>0?hi:1);
+  return {days:r.days,over:r.over};
 }
 function planLabel(days){
   const g={};days.forEach(d=>d.tasks.forEach(t=>{(g[t.num+'|'+t.kind]=g[t.num+'|'+t.kind]||[]).push(t)}));
@@ -494,12 +519,12 @@ function planReplan(){
   const doneMin={},partCount={};
   [...past.flatMap(d=>d.tasks),...kept].forEach(t=>{const key=t.num+'|'+t.kind;partCount[key]=(partCount[key]||0)+1;if(!satisfied(t))doneMin[key]=(doneMin[key]||0)+t.m});
   const g=planGenerate(from,doneMin,kept,partCount),days=[...past,...g.days];
-  planLabel(days);st.plan={v:3,days,over:g.over};save();
+  planLabel(days);st.plan={v:4,days,over:g.over};save();
 }
 (function(){
-  if(st.plan&&st.plan.v>=3)return;
-  if(st.plan){planReplan();return} // ancien planning : on recalcule à partir d'aujourd'hui avec les nouvelles règles
-  const g=planGenerate(planFrom(),{},[],{});planLabel(g.days);st.plan={v:3,days:g.days,over:g.over};save();
+  if(st.plan&&st.plan.v>=4)return;
+  if(st.plan){planReplan();return} // ancien planning : on recalcule à partir d'aujourd'hui avec les dernières règles
+  const g=planGenerate(planFrom(),{},[],{});planLabel(g.days);st.plan={v:4,days:g.days,over:g.over};save();
 })();
 
 const KIND_LABEL={stage:'Soirée de stage',weekend:'Samedi',free:'Jour libre',sunday:'Dimanche libre'};
