@@ -170,27 +170,6 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .stat b{display:block;font-family:var(--display);font-size:21px}
 .stat span{font-size:10.5px;color:var(--mu);font-weight:700}
 
-/* ---- Biopass S2 ---- */
-.bubs{display:flex;flex-wrap:wrap;gap:6px}
-.bub{--c:var(--fiche);width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 40%,transparent)}
-.bub.on{background:var(--c);border-color:var(--c)}
-.subj{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 2px}
-.subj h3{margin:0;font-family:var(--display);font-size:18px}
-.subj span{font-size:11.5px;color:var(--mu);font-weight:700}
-.r2{display:grid;grid-template-columns:1fr 64px 64px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:50px}
-.r2 .nm{font-size:14px;font-weight:700;min-width:0}
-.r2 .nm small{display:block;font-size:11px;color:var(--mu);font-weight:600;margin-top:1px}
-.r2 .cell{display:flex;justify-content:center;gap:5px;align-items:center}
-.r2 .cb.sm{width:25px;height:25px;font-size:10px;font-weight:800;color:var(--mu)}
-.r2 .cb.sm.on{color:#fff}
-.r2 .cb.sm.on svg{display:none}
-.r2.many .cell{grid-column:1 / -1;justify-content:flex-start;gap:8px;margin-top:8px}
-.r2 .cell .lb{display:none;width:40px;font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
-.r2.many .cell .lb{display:block}
-.cols{display:grid;grid-template-columns:1fr 64px 64px;padding:0 12px;font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
-.cols span{text-align:center}
-.rows2{display:flex;flex-direction:column;gap:7px}
-
 /* ---- Onglets ---- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--tab);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding:8px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(10px,env(safe-area-inset-left,0px))}
@@ -246,12 +225,10 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 <body>
 <main class="wrap" id="v-items"></main>
 <main class="wrap" id="v-grind" hidden></main>
-<main class="wrap" id="v-s2" hidden></main>
 
 <nav class="tabs">
   <button data-go="v-items" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12H12z" fill="currentColor" stroke="none"/></svg>Items</button>
   <button data-go="v-grind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Grind</button>
-  <button data-go="v-s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Biopass S2</button>
 </nav>
 
 <script src="data.js"></script>
@@ -362,33 +339,8 @@ function renderGrind(){
    <p class="hint">Touche une étape pour la cocher, même pour un jour passé.<br>Muscu + révisions = couronne dorée. Avec le cardio en plus = couronne rouge.</p>`;
 }
 
-/* =================== Biopass S2 =================== */
-const S2KEY='grind.s2.v1';
-let s2=load(S2KEY,{});
-Object.keys(s2).forEach(k=>{if(/^a:[^:]+$/.test(k)){s2[k+':0']=s2[k];delete s2[k]}});
-const s2get=(k,d)=>k in s2?s2[k]:d;
-function s2tasks(){const F=[],A=[];S2.forEach(s=>s.items.forEach(it=>it.f.forEach((d,i)=>{F.push(s2get(`f:${it.id}:${i}`,d));A.push(s2get(`a:${it.id}:${i}`,false))})));return {F,A}}
-function renderS2(){
-  const {F,A}=s2tasks(),fd=F.filter(Boolean).length,ad=A.filter(Boolean).length;
-  let h=`<header class="hd"><div><small>Progression</small><h1>Biopass S2</h1></div><span class="pill">${Math.round((fd+ad)/(F.length+A.length)*100)} % fait</span></header>
-   <section class="items"><div class="it" style="--c:var(--fiche)"><div class="ith"><span>Fiches de cours</span><b>${fd}<small> / ${F.length}</small></b></div><div class="bubs">${F.map(x=>`<span class="bub${x?' on':''}" style="--c:var(--fiche)"></span>`).join('')}</div></div>
-    <div class="it" style="--c:var(--acc)"><div class="ith"><span>ACC</span><b>${ad}<small> / ${A.length}</small></b></div><div class="bubs">${A.map(x=>`<span class="bub${x?' on':''}" style="--c:var(--acc)"></span>`).join('')}</div></div></section>`;
-  S2.forEach(s=>{
-    let fT=0,fD=0,aD=0;s.items.forEach(it=>it.f.forEach((d,i)=>{fT++;if(s2get(`f:${it.id}:${i}`,d))fD++;if(s2get(`a:${it.id}:${i}`,false))aD++}));
-    h+=`<div class="subj"><h3>${s.subj}</h3><span>Fiches ${fD}/${fT} · ACC ${aD}/${fT}</span></div><div class="cols"><span style="text-align:left">Chapitre</span><span>Fiche</span><span>ACC</span></div><div class="rows2">`;
-    s.items.forEach(it=>{const multi=it.f.length>1;
-      const b=(t,c,i,on)=>`<button class="cb${multi?' sm':''}${on?' on':''}" style="--c:var(--${c})" data-s2="${t}:${it.id}:${i}">${multi?(i+1):''}${CHECK}</button>`;
-      h+=`<div class="r2${it.f.length>2?' many':''}"><div class="nm">${it.n}${it.g||it.h?`<small>${it.g||it.h}</small>`:''}</div>
-        <div class="cell"><span class="lb">Fiche</span>${it.f.map((d,i)=>b('f','fiche',i,s2get(`f:${it.id}:${i}`,d))).join('')}</div>
-        <div class="cell"><span class="lb">ACC</span>${it.f.map((d,i)=>b('a','acc',i,s2get(`a:${it.id}:${i}`,false))).join('')}</div></div>`});
-    h+='</div>';
-  });
-  h+=`<p class="hint">Bleu : fiche refaite proprement sur tablette. Or : ACC refaites avec les annales de l'an dernier.</p>`;
-  $('v-s2').innerHTML=h;
-}
-
 /* =================== Navigation & clics =================== */
-const R={'v-items':renderItems,'v-grind':renderGrind,'v-s2':renderS2};
+const R={'v-items':renderItems,'v-grind':renderGrind};
 let view='v-items'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
 if(!R[view])view='v-items';
 function show(v,keep){view=v;document.querySelectorAll('main.wrap').forEach(m=>m.hidden=m.id!==v);
@@ -408,12 +360,7 @@ document.addEventListener('click',e=>{
     const wasSup=ghas(k,'m')&&ghas(k,'r')&&ghas(k,'c')&&false;if(ghas(k,x))buzz();renderGrind();
     {const c=document.querySelector(`[data-gc="${k}"]`);if(c&&ghas(k,x)&&ghas(k,'m')&&ghas(k,'r')){c.classList.add(ghas(k,'c')?'win2':'win');if(ghas(k,'c')&&navigator.vibrate)navigator.vibrate([20,40,30])}}const nb=document.querySelector(`[data-gn="${k}|${x}"]`);if(nb&&ghas(k,x)){nb.classList.add('pop2');}return}
   const gw=e.target.closest('[data-gw]'); if(gw){gweek.setDate(gweek.getDate()+7*(+gw.dataset.gw));renderGrind();return}
-  // Biopass S2
-  const sb=e.target.closest('[data-s2]');
-  if(sb){const k=sb.dataset.s2,[t,id,p]=k.split(':');let def=false;if(t==='f')S2.forEach(s=>s.items.forEach(it=>{if(it.id===id)def=it.f[+p]}));
-    const nv=!s2get(k,def);if(nv===def)delete s2[k];else s2[k]=nv;store(S2KEY,s2);renderS2();
-    if(nv){buzz();burst(document.querySelector(`[data-s2="${k}"]`),t==='f'?COL.f:COL.a)}return}
-});
+  });
 
 
 let lastDay=todayKey();
