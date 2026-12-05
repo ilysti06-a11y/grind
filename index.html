@@ -220,6 +220,9 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .pop{position:fixed;border-radius:50%;pointer-events:none;z-index:50;animation:fly .9s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pop{display:none}*{transition:none!important}}
+.isearchw{margin:0}
+.isearch{width:100%;font:inherit;font-size:15px;color:var(--tx);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;background:#fbf8f2;user-select:text;-webkit-user-select:text}
+.isearch:focus{outline:none;border-color:var(--deep)}
 </style>
 </head>
 <body>
@@ -264,7 +267,9 @@ st.items=st.items||{}; st.tasks=st.tasks||{};
 const save=()=>store(KEY,st);
 const iget=(n,k)=>{const o=st.items[n];return o&&k in o?o[k]:ITEMS[n][k]};
 const iset=(n,k,v)=>{st.items[n]=st.items[n]||{};st.items[n][k]=v};
-let iFilter='all';
+let iFilter='all', iSearch='';
+const normS=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const matchItem=(i,q)=>{if(!q)return true;if(/^\d+$/.test(q))return String(i.num).startsWith(q);return normS(i.t).includes(q)||normS(i.note||'').includes(q)};
 function renderItems(){
   const all=Object.values(ITEMS), n=all.length;
   const L=all.filter(i=>iget(i.num,'l')).length, Q=all.filter(i=>iget(i.num,'q')).length;
@@ -281,12 +286,13 @@ function renderItems(){
     <div><div class="big">${Math.round(Q/n*100)} %<small>des items validés (QCM faits)</small></div><div class="lg">
      ${[0,2,1].map(i=>stats[i]).map(x=>`<span><i style="background:var(--${x.m.id})"></i>${x.m.n.split(' ')[0]} · ${x.q}/${x.its.length}</span>`).join('')}</div></div></div>
    <div class="cnt"><div><b>${n-L}</b><span>items encore à lire</span></div><div><b>${n-Q}</b><span>items sans questions Hippocampus</span></div></div>
+   <div class="isearchw"><input id="isearch" class="isearch" type="search" inputmode="search" placeholder="Chercher un item (nom ou numéro)" value="${iSearch.replace(/"/g,'&quot;')}" autocomplete="off"></div>
    <div class="filt"><button class="${iFilter==='all'?'on':''}" data-filt="all">Tous</button><button class="${iFilter==='todo'?'on':''}" data-filt="todo">À finir</button><button class="${iFilter==='done'?'on':''}" data-filt="done">Terminés</button></div>`;
   MATIERES.forEach(m=>{
     const x=stats.find(s=>s.m===m);
     let body='';
     m.secs.forEach(s=>{
-      const its=s.items.map(a=>ITEMS[a[0]]).filter(i=>{const d=iget(i.num,'l')&&iget(i.num,'q');return iFilter==='all'||(iFilter==='done'?d:!d)});
+      const q=normS(iSearch);const its=s.items.map(a=>ITEMS[a[0]]).filter(i=>{const d=iget(i.num,'l')&&iget(i.num,'q');return (iFilter==='all'||(iFilter==='done'?d:!d))&&matchItem(i,q)});
       if(!its.length)return;
       body+=`<h4>${s.n}</h4>`+its.map(i=>`<div class="irow"><span class="nm"><em>${i.num}</em>${i.t}${i.p||i.note?`<small>${[i.p?i.p+' pages':'',i.note||''].filter(Boolean).join(' · ')}</small>`:''}</span>
         <button class="cb${iget(i.num,'l')?' on':''}" style="--c:var(--${m.id})" data-it="${i.num}|l" aria-label="Lu">${CHECK}</button>
@@ -362,6 +368,8 @@ document.addEventListener('click',e=>{
   const gw=e.target.closest('[data-gw]'); if(gw){gweek.setDate(gweek.getDate()+7*(+gw.dataset.gw));renderGrind();return}
   });
 
+
+document.addEventListener('input',e=>{if(e.target.id!=='isearch')return;iSearch=e.target.value;const p=e.target.selectionStart;renderItems();const el=$('isearch');el.focus();el.setSelectionRange(p,p)});
 
 let lastDay=todayKey();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}});
