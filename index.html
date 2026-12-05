@@ -244,16 +244,12 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 </style>
 </head>
 <body>
-<main class="wrap" id="v-plan" hidden></main>
 <main class="wrap" id="v-items"></main>
-<main class="wrap" id="v-log" hidden></main>
 <main class="wrap" id="v-grind" hidden></main>
 <main class="wrap" id="v-s2" hidden></main>
 
 <nav class="tabs">
-  <button data-go="v-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Planning</button>
   <button data-go="v-items" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12H12z" fill="currentColor" stroke="none"/></svg>Items</button>
-  <button data-go="v-log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10a2 2 0 0 1 2 2v15l-3-2-3 2-3-2-3 2v-15a2 2 0 0 1 0 0z"/><path d="M9 9h6M9 13h4"/></svg>Journal</button>
   <button data-go="v-grind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Grind</button>
   <button data-go="v-s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Biopass S2</button>
 </nav>
@@ -290,18 +286,7 @@ let st=load(KEY,{});
 st.items=st.items||{}; st.tasks=st.tasks||{};
 const save=()=>store(KEY,st);
 const iget=(n,k)=>{const o=st.items[n];return o&&k in o?o[k]:ITEMS[n][k]};
-const iset=(n,k,v)=>{st.items[n]=st.items[n]||{};st.items[n][k]=v;logItem(n,k,v)};
-// Journal : st.log = { 'AAAA-MM-JJ': { num: {l:true, q:true} } }
-st.log=st.log||{};
-function logItem(n,k,v){
-  const d=keyOf(new Date());
-  if(v){st.log[d]=st.log[d]||{};st.log[d][n]=st.log[d][n]||{};st.log[d][n][k]=true}
-  else{ // on retire la coche du jour le plus récent où elle apparaît
-    const day=Object.keys(st.log).sort().reverse().find(x=>st.log[x][n]&&st.log[x][n][k]);
-    if(day){delete st.log[day][n][k];if(!Object.keys(st.log[day][n]).length)delete st.log[day][n];if(!Object.keys(st.log[day]).length)delete st.log[day]}
-  }
-}
-
+const iset=(n,k,v)=>{st.items[n]=st.items[n]||{};st.items[n][k]=v};
 let iFilter='all';
 function renderItems(){
   const all=Object.values(ITEMS), n=all.length;
@@ -337,27 +322,6 @@ function renderItems(){
   $('v-items').innerHTML=h;
 }
 
-/* =================== Journal =================== */
-function renderLog(){
-  const tk=todayKey();
-  const days=Object.keys(st.log).sort().reverse();
-  const tot=d=>{const o=st.log[d]||{};return {n:Object.keys(o).length,l:Object.values(o).filter(x=>x.l).length,q:Object.values(o).filter(x=>x.q).length}};
-  const week=(()=>{let l=0,q=0;const d=today();for(let i=0;i<7;i++){const t=tot(keyOf(d));l+=t.l;q+=t.q;d.setDate(d.getDate()-1)}return {l,q}})();
-  const dayCard=(d,isT)=>{
-    const o=st.log[d]||{},nums=Object.keys(o).map(Number),t=tot(d);
-    const rows=MATIERES.map(m=>{const its=nums.filter(n=>ITEMS[n]&&ITEMS[n].m===m.id);if(!its.length)return '';
-      return `<div class="lsec"><i style="background:var(--${m.id})"></i>${m.n}</div>`+its.map(n=>`<div class="lrow" style="--c:var(--${m.id})"><span class="nm"><em>${n}</em>${ITEMS[n].t}</span>
-        <span class="chips2">${o[n].l?`<span class="tg on" style="--c:var(--${m.id})">Lu</span>`:''}${o[n].q?`<span class="tg on" style="--c:var(--${m.id})">QCM</span>`:''}</span></div>`).join('')}).join('');
-    return `<section class="lday${isT?' today':''}"><div class="ldh"><h3>${isT?"Aujourd'hui":cap(fDay.format(parse(d)))}</h3><span>${t.n?`${t.l} lu${t.l>1?'s':''} · ${t.q} QCM`:''}</span></div>
-      ${rows||`<p class="lempty">${isT?'Rien de coché pour l\'instant. Coche tes items dans l\'onglet Items : ils apparaîtront ici.':''}</p>`}</section>`;
-  };
-  let h=`<header class="hd"><div><small>${fDay.format(today())}</small><h1>Mon journal</h1></div><span class="pill">${week.l+week.q} coches en 7 jours</span></header>
-    <div class="cnt"><div><b>${tot(tk).l}</b><span>items lus aujourd'hui</span></div><div><b>${tot(tk).q}</b><span>QCM faits aujourd'hui</span></div></div>
-    ${dayCard(tk,true)}${days.filter(d=>d!==tk).map(d=>dayCard(d,false)).join('')}
-    <p class="hint">Chaque item coché dans l'onglet Items est noté au jour où tu l'as coché.<br>Le journal démarre aujourd'hui : les coches d'avant ne sont pas datées.</p>`;
-  $('v-log').innerHTML=h;
-}
-
 /* =================== Grind (discipline) =================== */
 const GKEY='grind.v1', KINDS=['m','c','r'];
 let gd=load(GKEY,{});
@@ -372,21 +336,19 @@ const GIC={
  crown:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>'};
 function gstreak(){const d=today();let n=0;const any=k=>gd[k]&&KINDS.some(x=>gd[k][x]);if(!any(keyOf(d)))d.setDate(d.getDate()-1);while(any(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
 function renderGrind(){
-  const t=today(),tk=keyOf(t),ROW=96,H=7*ROW+20;
+  const t=today(),tk=keyOf(t),ROW=78,H=7*ROW+16;
   const days=[...Array(7)].map((_,i)=>{const d=new Date(gweek);d.setDate(d.getDate()+i);return d});
   const isCur=keyOf(gweek)===keyOf(monday(t));
-  const XS={m:30,c:50,r:70}, XC=89, XL=9;
-  let path='',h='',crowns=0,supers=0,cnt={m:0,c:0,r:0};
-  // de bas (lundi) en haut (dimanche)
+  // une ligne par jour : muscu, cardio, révisions à plat, couronne à droite
+  const XS={m:30,c:50,r:70}, XC=88;
+  let h='',crowns=0,supers=0,cnt={m:0,c:0,r:0};
   days.forEach((d,i)=>{
-    const k=keyOf(d),fut=d>t,y0=H-20-(i+1)*ROW,on=KINDS.filter(x=>ghas(k,x)),full=ghas(k,'m')&&ghas(k,'r'),sup=full&&ghas(k,'c');
+    const k=keyOf(d),fut=d>t,y=8+i*ROW+ROW/2-22,on=KINDS.filter(x=>ghas(k,x)),full=ghas(k,'m')&&ghas(k,'r'),sup=full&&ghas(k,'c');
     on.forEach(x=>cnt[x]++);if(sup)supers++;else if(full)crowns++;
-    const Y={m:y0+62,c:y0+40,r:y0+62},YC=y0+48;
-    KINDS.forEach(x=>{path+=(path?' L ':'M ')+XS[x]+' '+Y[x]});path+=` L ${XC} ${YC}`;
     const next=k===tk?KINDS.find(x=>!ghas(k,x)):null;
-    KINDS.forEach(x=>h+=`<button class="gn${ghas(k,x)?' on':''}${x===next?' next':''}" style="--k:var(--${{m:'muscu',c:'cardio',r:'revi'}[x]});left:${XS[x]}%;top:${Y[x]}px" ${fut?'disabled':''} data-gn="${k}|${x}" aria-label="${{m:'Muscu',c:'Cardio',r:'Révisions'}[x]} ${fDay.format(d)}">${GIC[x]}</button>`);
-    h+=`<span class="gcrown${full?' on':''}${sup?' super':''}" style="left:${XC}%;top:${YC}px" data-gc="${k}" title="${sup?'Super couronne':full?'Couronne':''}">${GIC.crown}</span>`;
-    h+=`<span class="gdl${k===tk?' t':''}${fut?' fut':''}" style="left:${XL}%;top:${y0+38}px">${cap(fWd.format(d).replace('.',''))}<b>${d.getDate()}</b></span>`;
+    KINDS.forEach(x=>h+=`<button class="gn${ghas(k,x)?' on':''}${x===next?' next':''}" style="--k:var(--${{m:'muscu',c:'cardio',r:'revi'}[x]});left:${XS[x]}%;top:${y}px" ${fut?'disabled':''} data-gn="${k}|${x}" aria-label="${{m:'Muscu',c:'Cardio',r:'Révisions'}[x]} ${fDay.format(d)}">${GIC[x]}</button>`);
+    h+=`<span class="gcrown${full?' on':''}${sup?' super':''}" style="left:${XC}%;top:${y}px" data-gc="${k}" title="${sup?'Super couronne':full?'Couronne':''}">${GIC.crown}</span>`;
+    h+=`<span class="gdl${k===tk?' t':''}${fut?' fut':''}" style="left:8%;top:${y-6}px">${cap(fWd.format(d).replace('.',''))}<b>${d.getDate()}</b></span>`;
   });
   const end=new Date(gweek);end.setDate(end.getDate()+6);
   const fmt=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'});
@@ -394,10 +356,10 @@ function renderGrind(){
    <div class="month"><div><h2 style="text-transform:none">${isCur?'Cette semaine':'Semaine du '+fmt.format(gweek)}</h2><div class="sub">${fmt.format(gweek)} → ${fmt.format(end)} · ${supers?`${supers} super couronne${supers>1?'s':''} · `:''}${crowns} couronne${crowns>1?'s':''}</div></div>
     <div class="nav"><button data-gw="-1" aria-label="Semaine précédente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg></button>
      <button data-gw="1" ${isCur?'disabled':''} aria-label="Semaine suivante"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
-   <div class="gpath"><div class="gstage" style="height:${H}px"><svg class="gtrail" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${path}" stroke="var(--trail)" stroke-width="3" stroke-dasharray="5 6" fill="none" vector-effect="non-scaling-stroke"/></svg>${h}</div></div>
+   <div class="gpath"><div class="gstage" style="height:${H}px">${h}</div></div>
    <div class="legend"><span><em style="background:var(--muscu)"></em>Muscu</span><span><em style="background:var(--cardio)"></em>Cardio</span><span><em style="background:var(--revi)"></em>Révisions</span></div>
    <div class="stats"><div class="stat"><b style="color:var(--muscu)">${cnt.m}</b><span>muscu</span></div><div class="stat"><b style="color:var(--cardio)">${cnt.c}</b><span>cardio</span></div><div class="stat"><b style="color:var(--revi)">${cnt.r}</b><span>révisions OK</span></div></div>
-   <p class="hint">Touche une étape pour la cocher, même pour un jour passé (une séance finie après minuit compte pour la veille).<br>Muscu + révisions = une couronne. Avec le cardio en plus = une super couronne.</p>`;
+   <p class="hint">Touche une étape pour la cocher, même pour un jour passé.<br>Muscu + révisions = couronne dorée. Avec le cardio en plus = couronne rouge.</p>`;
 }
 
 /* =================== Biopass S2 =================== */
@@ -425,189 +387,10 @@ function renderS2(){
   $('v-s2').innerHTML=h;
 }
 
-/* =================== Planning =================== */
-const PC=PLAN_CFG;
-const addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return keyOf(d)};
-const fmtMin=m=>m>=60?`${Math.floor(m/60)}h${m%60?pad(m%60):''}`:`${m} min`;
-const r5=x=>Math.max(10,Math.round(x/5)*5);
-function dayCfg(k){
-  const wd=parse(k).getDay();
-  const c=k<=PC.stageEnd&&wd>=1&&wd<=5?['stage',PC.stage]:wd===0?['sunday',PC.sunday]:wd===6?['weekend',PC.weekend]:['free',PC.free];
-  return {kind:c[0],work:c[1].work,anc:c[1].anc,total:c[1].work+c[1].anc};
-}
-// Travail restant pour un item : pas lu = lecture + QCM ; lu sans QCM = la moitié du temps de lecture
-function remaining(n){
-  const l=iget(n,'l'),q=iget(n,'q');if(l&&q)return null;
-  const read=(ITEMS[n].p||PC.defaultPages)*PC.minPerPage;
-  if(!l&&q)return {kind:'read',mins:r5(read)};
-  if(!l)return {kind:'full',mins:r5(read*(1+PC.qcmRatio))};
-  return {kind:'qcm',mins:r5(read*PC.qcmRatio)};
-}
-const satisfied=t=>t.kind==='full'?(iget(t.num,'l')&&iget(t.num,'q')):t.kind==='read'?iget(t.num,'l'):iget(t.num,'q');
-function setFlags(t,v){if(t.kind==='full'){iset(t.num,'l',v);iset(t.num,'q',v)}else if(t.kind==='read')iset(t.num,'l',v);else iset(t.num,'q',v)}
-const planTasks=()=>st.plan.days.flatMap(d=>d.tasks);
-const findTask=id=>id.endsWith('|anc')?{id,anc:true,d:id.slice(0,10)}:planTasks().find(t=>t.id===id);
-function pDone(t){
-  if(t.anc)return !!st.tasks[t.id];
-  if(satisfied(t))return true;
-  return t.parts>1&&!!st.tasks[t.id];
-}
-// File d'attente : les matières en alternance ; dans chaque matière, d'abord ce qui reste à lire, puis ce qui attend ses QCM
-function planQueue(doneMin){
-  const per=MATIERES.map(m=>{const a=[],b=[];
-    m.secs.forEach(s=>s.items.forEach(x=>{const n=x[0],r=remaining(n);if(!r)return;
-      const left=Math.max(10,r.mins-(doneMin[n+'|'+r.kind]||0));if(r.mins-(doneMin[n+'|'+r.kind]||0)<=0)return;
-      (r.kind==='qcm'?b:a).push({num:n,kind:r.kind,left})}));
-    return [...a,...b]});
-  const out=[];while(per.some(q=>q.length))per.forEach(q=>{if(q.length)out.push(q.shift())});
-  return out;
-}
-// Simulation du planning : f = part de la capacité utilisée après le jour de stage (pour finir à la date de fin)
-function planSim(from,doneMin,todayKept,partCount,f){
-  const queue=planQueue(doneMin),days=[];
-  let leftAtEnd=null;
-  for(let k=from;k<=PC.last;k=addDays(k,1)){
-    const c=dayCfg(k),tasks=[];let rem=c.total-c.anc;
-    if(k>PC.stageEnd&&k<PC.deadline)rem=Math.round(rem*f/5)*5;
-    if(k===from)(todayKept||[]).forEach(t=>{tasks.push(t);rem-=t.m});
-    // le chapitre prioritaire ne commence qu'au jour prévu
-    let held=null;if(k<PC.firstDay){const i=queue.findIndex(u=>u.num===PC.first);if(i>=0)held=queue.splice(i,1)[0]}
-    if(k===PC.firstDay){const i=queue.findIndex(u=>u.num===PC.first);if(i>0)queue.unshift(...queue.splice(i,1))}
-    const put=(u,m)=>{const key=u.num+'|'+u.kind;partCount[key]=(partCount[key]||0)+1;
-      tasks.push({id:`${k}|${u.num}|${u.kind}|${partCount[key]}`,d:k,num:u.num,kind:u.kind,m,part:1,parts:1})};
-    while(queue.length&&rem>=20){
-      let idx=0,u=queue[0];
-      if(u.left>rem+15){
-        const take=Math.floor(rem/5)*5;
-        if(take>=30&&u.left-take>=20){put(u,take);u.left-=take;rem=0;break}
-        idx=queue.findIndex(x=>x.left<=rem+15);if(idx<0)break;u=queue[idx];
-      }
-      put(u,u.left);rem-=u.left;queue.splice(idx,1);
-    }
-    if(held)queue.unshift(held);
-    days.push({d:k,kind:c.kind,total:c.total,anc:c.anc,tasks});
-    if(k===PC.deadline)leftAtEnd=queue.reduce((x,u)=>x+u.left,0);
-    if(k>=PC.deadline&&!queue.length)break;
-  }
-  return {days,over:queue.reduce((x,u)=>x+u.left,0),leftAtEnd:leftAtEnd??0};
-}
-function planGenerate(from,doneMin,todayKept,partCount){
-  const full=k=>{const c=dayCfg(k);return c.total-c.anc};
-  const W=planQueue(doneMin).reduce((x,u)=>x+u.left,0),keptMin=(todayKept||[]).reduce((x,t)=>x+t.m,0);
-  let stageMin=0,cap=0;
-  for(let k=from;k<=PC.deadline;k=addDays(k,1)){
-    const m=full(k)-(k===from?keptMin:0);
-    if(k<=PC.stageEnd)stageMin+=m;else cap+=m;
-  }
-  // plus petit f qui termine avant la date de fin (recherche par dichotomie)
-  let lo=0,hi=1;
-  if(cap>0&&planSim(from,doneMin,todayKept,{},1).leftAtEnd===0){
-    for(let i=0;i<25;i++){const mid=(lo+hi)/2;if(planSim(from,doneMin,todayKept,{},mid).leftAtEnd===0)hi=mid;else lo=mid}
-  }
-  const r=planSim(from,doneMin,todayKept,partCount,cap>0?hi:1);
-  return {days:r.days,over:r.over};
-}
-function planLabel(days){
-  const g={};days.forEach(d=>d.tasks.forEach(t=>{(g[t.num+'|'+t.kind]=g[t.num+'|'+t.kind]||[]).push(t)}));
-  Object.values(g).forEach(a=>a.forEach((t,i)=>{t.part=i+1;t.parts=a.length}));
-}
-const planFrom=()=>{const tk=todayKey();return tk<PC.start?PC.start:tk>PC.last?PC.last:tk};
-function planReplan(){
-  const from=planFrom(),old=st.plan.days;
-  const past=old.filter(d=>d.d<from).map(d=>({...d,tasks:d.tasks.filter(pDone)}));
-  const td=old.find(d=>d.d===from),kept=td?td.tasks.filter(pDone):[];
-  const doneMin={},partCount={};
-  [...past.flatMap(d=>d.tasks),...kept].forEach(t=>{const key=t.num+'|'+t.kind;partCount[key]=(partCount[key]||0)+1;if(!satisfied(t))doneMin[key]=(doneMin[key]||0)+t.m});
-  const g=planGenerate(from,doneMin,kept,partCount),days=[...past,...g.days];
-  planLabel(days);st.plan={v:4,days,over:g.over};save();
-}
-(function(){
-  if(st.plan&&st.plan.v>=4)return;
-  if(st.plan){planReplan();return} // ancien planning : on recalcule à partir d'aujourd'hui avec les dernières règles
-  const g=planGenerate(planFrom(),{},[],{});planLabel(g.days);st.plan={v:4,days:g.days,over:g.over};save();
-})();
-
-const KIND_LABEL={stage:'Soirée de stage',weekend:'Samedi',free:'Jour libre',sunday:'Dimanche libre'};
-const fLong=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-let psel=null,repArm=false,repT=null;
-function ptaskHTML(t,showDate){
-  const day=showDate?cap(fDay.format(parse(t.d)))+' · ':'';
-  if(t.anc)return `<div class="task${pDone(t)?' on':''}" style="--c:var(--sun)" data-ptask="${t.id}" role="button" tabindex="0"><span class="ck">${CHECK}</span>
-    <span class="t"><span>Ancrages Hippocampus</span><small>${day}${fmtMin(t.m)} · relire les corrections</small></span></div>`;
-  const it=ITEMS[t.num],c=`var(--${it.m})`;
-  const what=t.kind==='full'?'Lecture + QCM Hippocampus':t.kind==='read'?'Lecture':'QCM Hippocampus';
-  const part=t.parts>1?` · partie ${t.part}/${t.parts}`:'';
-  const pages=t.kind!=='qcm'&&t.parts<2&&it.p?` · ${it.p} p.`:'';
-  return `<div class="task${pDone(t)?' on':''}" style="--c:${c}" data-ptask="${t.id}" role="button" tabindex="0"><span class="ck">${CHECK}</span>
-    <span class="t"><span>${it.num} · ${it.t}</span><small>${day}${what}${part} · ${fmtMin(t.m)}${pages}</small></span>
-    <span class="chips2"><button class="tg${iget(it.num,'l')?' on':''}" style="--c:${c}" data-it="${it.num}|l">Lu</button><button class="tg${iget(it.num,'q')?' on':''}" style="--c:${c}" data-it="${it.num}|q">QCM</button></span></div>`;
-}
-function planStats(){
-  const tk=todayKey();let remMin=0,lastWork=null,late=[];
-  st.plan.days.forEach(d=>d.tasks.forEach(t=>{if(pDone(t))return;remMin+=t.m;if(d.d<tk)late.push(t);else lastWork=d.d}));
-  return {remMin,lastWork,late};
-}
-function renderPlan(){
-  const tk=todayKey(),days=st.plan.days,lastD=days[days.length-1].d;
-  if(!psel)psel=tk<days[0].d?days[0].d:tk>lastD?lastD:tk;
-  const day=days.find(d=>d.d===psel),isT=psel===tk;
-  const ancT=day?{id:`${psel}|anc`,anc:true,d:psel,m:day.anc}:null;
-  const ts=day?[...day.tasks,ancT]:[],done=ts.filter(pDone).length,total=day?day.tasks.reduce((a,t)=>a+t.m,0)+day.anc:0;
-  const S=planStats(),strip=[...days.map(d=>d.d),...Object.keys(EXAMS)];
-  // bilan du programme
-  let info='';
-  if(S.remMin===0&&!S.late.length)info=`<div class="pinfo good"><b>Tout le programme est fait</b><span>Lu et QCM Hippocampus terminés. Il reste les ancrages jusqu'aux partiels.</span></div>`;
-  else{
-    const margin=S.lastWork?Math.round((parse(PC.deadline)-parse(S.lastWork))/864e5):0;
-    const bad=st.plan.over>0||(S.lastWork&&S.lastWork>PC.deadline);
-    info=`<div class="pinfo${bad?' warn':' good'}"><b>${bad?'Fin prévue après le '+fLong.format(parse(PC.deadline)):S.lastWork?'Programme fini le '+fLong.format(parse(S.lastWork)):'Programme à replanifier'}</b>
-      <span>${bad?'Il manque du temps : allège les ancrages ou ajoute des heures. ':S.lastWork?`${margin} jour${margin>1?'s':''} de marge avant le ${fLong.format(parse(PC.deadline))}. `:''}${fmtMin(S.remMin)} de travail restant.${S.late.length?' Cette date ne compte pas les tâches en retard : replanifie-les.':''}</span></div>`;
-  }
-  let h=`<header class="hd"><div><small>${cap(fDay.format(parse(psel)))}</small><h1>${isT?'Ma journée':psel<tk?'Journée passée':'À venir'}</h1></div>
-    <span class="pill">${EXAMS[psel]?'Partiels':day?fmtMin(total):'Libre'}</span></header>
-   <div class="days" id="pdays">${strip.map(k=>{const d=days.find(x=>x.d===k),n=d?[...d.tasks,{id:k+'|anc',anc:true}].filter(pDone).length:0,all=d?d.tasks.length+1:0;
-     const dt=parse(k),cls=['dy',k===psel?'on':'',k===tk?'today':'',EXAMS[k]?'exam':'',n&&n===all?'done':n?'part':''].join(' ');
-     return `<button class="${cls}" data-pday="${k}">${fWd.format(dt).replace('.','')}<b>${dt.getDate()}</b><i></i></button>`}).join('')}</div>
-   ${info}`;
-  if(isT&&S.late.length){
-    const lm=S.late.reduce((a,t)=>a+t.m,0);
-    h+=`<div class="late"><div class="lh">Tâches à rattraper<small>${S.late.length} tâche${S.late.length>1?'s':''} · ${fmtMin(lm)} en retard</small></div>
-      <div class="lst">${S.late.map(t=>ptaskHTML(t,true)).join('')}</div>
-      <button class="rep${repArm?' armed':''}" data-replan>${repArm?'Confirmer : replacer ces tâches dans les prochains jours':'Replanifier à partir d\'aujourd\'hui'}</button></div>`;
-  }
-  if(EXAMS[psel])h+=`<div class="empty"><b>${EXAMS[psel]}</b>Neurologie, gynéco-obstétrique, endocrinologie et nutrition.</div>`;
-  else if(!day)h+=`<div class="empty"><b>Journée libre</b>Rien au planning.</div>`;
-  else{
-    h+=`<div class="dayprog"><div class="bar"><i style="width:${done/ts.length*100}%"></i></div><span>${done} / ${ts.length}</span></div>
-      <p class="hint" style="text-align:left;margin:-4px 2px 0">${KIND_LABEL[day.kind]} · ${day.kind==='sunday'?`seulement ${fmtMin(day.anc)} d'ancrages`:`${fmtMin(day.total)} de dispo : ${fmtMin(day.total-day.anc)} de chapitres + ${fmtMin(day.anc)} d'ancrages`}</p>`;
-    if(!day.tasks.length)h+=`<div class="empty" style="padding:14px"><b style="font-size:16px">${day.kind==='sunday'?'Dimanche libre':'Pas de nouveau chapitre'}</b>Juste tes ancrages Hippocampus.</div>`;
-    MATIERES.forEach(m=>{const g=day.tasks.filter(t=>ITEMS[t.num].m===m.id);if(!g.length)return;
-      h+=`<div class="sec"><i style="background:var(--${m.id})"></i>${m.n} · ${fmtMin(g.reduce((a,t)=>a+t.m,0))}</div>`+g.map(t=>ptaskHTML(t)).join('')});
-    h+=`<div class="sec"><i style="background:var(--sun)"></i>Chaque jour</div>`+ptaskHTML(ancT);
-  }
-  h+=`<button class="rep${repArm&&!S.late.length?' armed':''}" style="align-self:center;margin-top:6px" data-replan>${repArm&&!S.late.length?'Confirmer : recalculer le planning':'Recalculer le planning'}</button>
-    <p class="hint">Hypothèses : lecture ${PC.minPerPage} min par page, QCM Hippocampus = ${Math.round(PC.qcmRatio*100)} % du temps de lecture (un chapitre déjà lu coûte donc la moitié), chapitres par jour : soirs de stage ${fmtMin(PC.stage.work)}, jours libres ${fmtMin(PC.free.work)}, samedi ${fmtMin(PC.weekend.work)}, dimanche libre. Plus ${fmtMin(PC.stage.anc)} d'ancrages chaque jour, dimanche compris.<br>« Recalculer » refait les prochains jours d'après ce qui est coché dans Items.</p>`;
-  $('v-plan').innerHTML=h;
-  const on=$('pdays').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
-}
-function togglePTask(id){
-  const t=findTask(id);if(!t)return;const was=pDone(t);
-  if(t.anc){if(was)delete st.tasks[id];else st.tasks[id]=true}
-  else if(!was){
-    if(t.parts>1){st.tasks[id]=true;if(planTasks().filter(x=>x.num===t.num&&x.kind===t.kind).every(x=>st.tasks[x.id]))setFlags(t,true)}
-    else setFlags(t,true);
-  }else{
-    if(t.parts>1)delete st.tasks[id];
-    if(satisfied(t)||t.parts<=1)setFlags(t,false);
-  }
-  save();
-}
-
 /* =================== Navigation & clics =================== */
-const R={'v-plan':renderPlan,'v-items':renderItems,'v-log':renderLog,'v-grind':renderGrind,'v-s2':renderS2};
-let view='v-plan'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
-if(!R[view])view='v-plan';
-if(!st.planSeen){view='v-plan';st.planSeen=1;save()}
+const R={'v-items':renderItems,'v-grind':renderGrind,'v-s2':renderS2};
+let view='v-items'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
+if(!R[view])view='v-items';
 function show(v,keep){view=v;document.querySelectorAll('main.wrap').forEach(m=>m.hidden=m.id!==v);
   document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
   try{localStorage.setItem('ilyes.view',v)}catch(e){}
@@ -618,13 +401,6 @@ document.addEventListener('click',e=>{
   const tg=e.target.closest('[data-it]');
   if(tg){e.stopPropagation();const [n,k]=tg.dataset.it.split('|');const v=!iget(+n,k);iset(+n,k,v);save();
     if(v){buzz();burst(tg,COL[ITEMS[n].m])}R[view]();return}
-  const pt=e.target.closest('[data-ptask]');
-  if(pt){const id=pt.dataset.ptask,t=findTask(id),was=pDone(t);togglePTask(id);renderPlan();
-    if(!was){buzz();const ck=document.querySelector(`[data-ptask="${id}"] .ck`);burst(ck,t.anc?'#f5b83d':COL[ITEMS[t.num].m])}return}
-  const pd=e.target.closest('[data-pday]'); if(pd){psel=pd.dataset.pday;renderPlan();return}
-  if(e.target.closest('[data-replan]')){
-    if(!repArm){repArm=true;renderPlan();clearTimeout(repT);repT=setTimeout(()=>{repArm=false;if(view==='v-plan')renderPlan()},5000);return}
-    repArm=false;clearTimeout(repT);planReplan();psel=null;buzz();renderPlan();return}
   const fl=e.target.closest('[data-filt]'); if(fl){iFilter=fl.dataset.filt;renderItems();return}
   // Grind
   const gn=e.target.closest('[data-gn]');
@@ -639,10 +415,9 @@ document.addEventListener('click',e=>{
     if(nv){buzz();burst(document.querySelector(`[data-s2="${k}"]`),t==='f'?COL.f:COL.a)}return}
 });
 
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ptask]')){e.preventDefault();e.target.click()}});
 
 let lastDay=todayKey();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());psel=null;show(view,true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}});
 
 show(view);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
