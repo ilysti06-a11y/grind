@@ -21,7 +21,7 @@
   --tab:rgba(239,233,223,.95); --track:#dcd2c1; --chip:#e1d8c9; --full:#dde3ed; --num:#9c9280; --todayb:#9dbcea;
   --deep:#2f6fd6; --soft:#d9e0ee; --sun:#f5b83d;
   --neuro:#2f6fd6; --endoc:#7c6ef0; --gyn:#22a7c4;
-  --muscu:#2f5ed8; --cardio:#a3274a; --revi:#8a7fd6; --chess:#3f7a3a;
+  --muscu:#2f5ed8; --cardio:#a3274a; --revi:#8a7fd6;
   --fiche:#2f6fd6; --acc:#e0a526;
   --hd:linear-gradient(160deg,#245fc4 0%,#4f97ee 65%,#9ccbfa 100%);
   --display:"Fraunces",Georgia,serif; --body:"Nunito",system-ui,-apple-system,sans-serif;
@@ -165,7 +165,7 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .chk small{display:block;color:var(--mu);font-size:12px;margin-top:2px;font-weight:600}
 .chk .yn{margin-left:auto;font-size:12px;font-weight:800;color:var(--mu);padding:5px 10px;border-radius:20px;background:var(--chip)}
 .chk.on .yn{color:#fff;background:var(--c)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .stat b{display:block;font-family:var(--display);font-size:21px}
 .stat span{font-size:10.5px;color:var(--mu);font-weight:700}
@@ -329,10 +329,10 @@ function renderItems(){
 }
 
 /* =================== Grind (discipline) =================== */
-const GKEY='grind.v1', KINDS=['m','c','r','e'];
+const GKEY='grind.v1', KINDS=['m','c','r'];
 let gd=load(GKEY,{});
-// migration : coches échecs de la version précédente
-{const old=load('grind.chess.v1',{});const ks=Object.keys(old);if(ks.length){ks.forEach(k=>{gd[k]=gd[k]||{};gd[k].e=true});store(GKEY,gd);store('grind.chess.v1',{})}}
+// nettoyage : la case échecs a été retirée
+{let ch=false;Object.keys(gd).forEach(k=>{if(gd[k]&&'e' in gd[k]){delete gd[k].e;ch=true;if(!Object.keys(gd[k]).length)delete gd[k]}});if(ch)store(GKEY,gd);try{localStorage.removeItem('grind.chess.v1')}catch(e){}}
 // Semaine affichée : lundi de la semaine en cours
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 let gweek=monday(today());
@@ -341,7 +341,6 @@ const GIC={
  m:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
  r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>',
- e:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21h14v-2.2c0-.6-.3-1.1-.8-1.5L15 15c.8-1.6 1-3.2.4-4.8L13.6 6.6 15 3 12.3 4.2C9.5 5.2 7 7.7 6.6 11.5L4 14.6c-.5.5-.3 1.1.3 1.4L8 18v1.6H5z"/></svg>',
  crown:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>'};
 function gstreak(){const d=today();let n=0;const any=k=>gd[k]&&KINDS.some(x=>gd[k][x]);if(!any(keyOf(d)))d.setDate(d.getDate()-1);while(any(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
 function renderGrind(){
@@ -349,13 +348,13 @@ function renderGrind(){
   const days=[...Array(7)].map((_,i)=>{const d=new Date(gweek);d.setDate(d.getDate()+i);return d});
   const isCur=keyOf(gweek)===keyOf(monday(t));
   // une ligne par jour : muscu, cardio, révisions à plat, couronne à droite
-  const XS={m:28,c:44,r:60,e:76}, XC=92;
-  let h='',crowns=0,supers=0,cnt={m:0,c:0,r:0,e:0};
+  const XS={m:30,c:50,r:70}, XC=88;
+  let h='',crowns=0,supers=0,cnt={m:0,c:0,r:0};
   days.forEach((d,i)=>{
     const k=keyOf(d),fut=d>t,y=8+i*ROW+ROW/2-22,on=KINDS.filter(x=>ghas(k,x)),full=ghas(k,'m')&&ghas(k,'r'),sup=full&&ghas(k,'c');
     on.forEach(x=>cnt[x]++);if(sup)supers++;else if(full)crowns++;
-    const next=k===tk?['m','c','r'].find(x=>!ghas(k,x)):null;
-    KINDS.forEach(x=>h+=`<button class="gn${ghas(k,x)?' on':''}${x===next?' next':''}" style="--k:var(--${{m:'muscu',c:'cardio',r:'revi',e:'chess'}[x]});left:${XS[x]}%;top:${y}px" ${fut?'disabled':''} data-gn="${k}|${x}" aria-label="${{m:'Muscu',c:'Cardio',r:'Révisions',e:'Échecs'}[x]} ${fDay.format(d)}">${GIC[x]}</button>`);
+    const next=k===tk?KINDS.find(x=>!ghas(k,x)):null;
+    KINDS.forEach(x=>h+=`<button class="gn${ghas(k,x)?' on':''}${x===next?' next':''}" style="--k:var(--${{m:'muscu',c:'cardio',r:'revi'}[x]});left:${XS[x]}%;top:${y}px" ${fut?'disabled':''} data-gn="${k}|${x}" aria-label="${{m:'Muscu',c:'Cardio',r:'Révisions'}[x]} ${fDay.format(d)}">${GIC[x]}</button>`);
     h+=`<span class="gcrown${full?' on':''}${sup?' super':''}" style="left:${XC}%;top:${y}px" data-gc="${k}" title="${sup?'Super couronne':full?'Couronne':''}">${GIC.crown}</span>`;
     h+=`<span class="gdl${k===tk?' t':''}${fut?' fut':''}" style="left:8%;top:${y-6}px">${cap(fWd.format(d).replace('.',''))}<b>${d.getDate()}</b></span>`;
   });
@@ -366,8 +365,8 @@ function renderGrind(){
     <div class="nav"><button data-gw="-1" aria-label="Semaine précédente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg></button>
      <button data-gw="1" ${isCur?'disabled':''} aria-label="Semaine suivante"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
    <div class="gpath"><div class="gstage" style="height:${H}px">${h}</div></div>
-   <div class="legend"><span><em style="background:var(--muscu)"></em>Muscu</span><span><em style="background:var(--cardio)"></em>Cardio</span><span><em style="background:var(--revi)"></em>Révisions</span><span><em style="background:var(--chess)"></em>Échecs</span></div>
-   <div class="stats"><div class="stat"><b style="color:var(--muscu)">${cnt.m}</b><span>muscu</span></div><div class="stat"><b style="color:var(--cardio)">${cnt.c}</b><span>cardio</span></div><div class="stat"><b style="color:var(--revi)">${cnt.r}</b><span>révisions OK</span></div><div class="stat"><b style="color:var(--chess)">${cnt.e}</b><span>parties</span></div></div>
+   <div class="legend"><span><em style="background:var(--muscu)"></em>Muscu</span><span><em style="background:var(--cardio)"></em>Cardio</span><span><em style="background:var(--revi)"></em>Révisions</span></div>
+   <div class="stats"><div class="stat"><b style="color:var(--muscu)">${cnt.m}</b><span>muscu</span></div><div class="stat"><b style="color:var(--cardio)">${cnt.c}</b><span>cardio</span></div><div class="stat"><b style="color:var(--revi)">${cnt.r}</b><span>révisions OK</span></div></div>
    <p class="hint">Touche une étape pour la cocher, même pour un jour passé.<br>Muscu + révisions = couronne dorée. Avec le cardio en plus = couronne rouge.</p>`;
 }
 
