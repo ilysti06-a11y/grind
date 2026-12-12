@@ -201,6 +201,19 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .gn:disabled{opacity:.35;cursor:default}
 @keyframes gbob{50%{transform:translate(-50%,-62%)}}
 @keyframes gpop{0%{transform:translate(-50%,-50%) scale(.7)}100%{transform:translate(-50%,-50%) scale(1)}}
+.chess{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.chess-main{display:flex;align-items:center;gap:12px;background:var(--chip);border:0;border-radius:16px;padding:12px 14px;text-align:left;color:var(--tx);width:100%}
+.chess-main .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--tx);color:var(--card);flex:none;transition:all .3s}
+.chess-main .ico svg{width:26px;height:26px}
+.chess-main b{display:block;font-size:15px}.chess-main small{color:var(--mu);font-size:12px}
+.chess-main.on{background:#dde9d6}.chess-main.on .ico{background:#3f7a3a}
+.chess-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.chess-week button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--num);font-size:11px;font-weight:700}
+.chess-week button i{width:30px;height:30px;border-radius:50%;background:var(--chip);border:2px solid var(--line);display:grid;place-items:center;font-style:normal}
+.chess-week button.on i{background:#3f7a3a;border-color:#3f7a3a;color:#fff}
+.chess-week button.on i::after{content:"✓";font-size:14px}
+.chess-week button.t{color:var(--tx)}
+.chess-week button:disabled{opacity:.4}
 .gcrown{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:#b4aa96;transition:all .35s}
 .gcrown svg{width:20px;height:20px}
 .gcrown.on{background:#e0a526;color:#fff;box-shadow:0 0 0 4px #f6e2b0}
@@ -335,6 +348,11 @@ let gd=load(GKEY,{});
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 let gweek=monday(today());
 const ghas=(k,x)=>!!(gd[k]&&gd[k][x]);
+const CHKEY='grind.chess.v1';
+let chess=load(CHKEY,{});
+const CHIC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21h14v-2.2c0-.6-.3-1.1-.8-1.5L15 15c.8-1.6 1-3.2.4-4.8L13.6 6.6 15 3 12.3 4.2C9.5 5.2 7 7.7 6.6 11.5L4 14.6c-.5.5-.3 1.1.3 1.4L8 18v1.6H5z"/></svg>';
+const chessOn=k=>!!chess[k];
+function chessToggle(k){if(chessOn(k))delete chess[k];else chess[k]=true;store(CHKEY,chess)}
 const GIC={
  m:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
@@ -362,6 +380,13 @@ function renderGrind(){
    <div class="month"><div><h2 style="text-transform:none">${isCur?'Cette semaine':'Semaine du '+fmt.format(gweek)}</h2><div class="sub">${fmt.format(gweek)} → ${fmt.format(end)} · ${supers?`${supers} super couronne${supers>1?'s':''} · `:''}${crowns} couronne${crowns>1?'s':''}</div></div>
     <div class="nav"><button data-gw="-1" aria-label="Semaine précédente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg></button>
      <button data-gw="1" ${isCur?'disabled':''} aria-label="Semaine suivante"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
+   <div class="chess">
+     <button class="chess-main${chessOn(keyOf(t))?' on':''}" data-chess="${keyOf(t)}" aria-pressed="${chessOn(keyOf(t))}">
+       <span class="ico">${CHIC}</span>
+       <span><b>Partie d'échecs</b><small>${chessOn(keyOf(t))?'Faite aujourd\'hui':'Pas encore aujourd\'hui'} · ${days.filter(d=>chessOn(keyOf(d))).length}/7 cette semaine</small></span>
+     </button>
+     <div class="chess-week">${days.map((d,i)=>`<button class="${chessOn(keyOf(d))?'on':''}${keyOf(d)===keyOf(t)?' t':''}" data-chess="${keyOf(d)}" ${d>t?'disabled':''} aria-label="Partie d'échecs ${fDay.format(d)}"><i></i>${cap(fWd.format(d).replace('.','')).slice(0,1)}</button>`).join('')}</div>
+   </div>
    <div class="gpath"><div class="gstage" style="height:${H}px">${h}</div></div>
    <div class="legend"><span><em style="background:var(--muscu)"></em>Muscu</span><span><em style="background:var(--cardio)"></em>Cardio</span><span><em style="background:var(--revi)"></em>Révisions</span></div>
    <div class="stats"><div class="stat"><b style="color:var(--muscu)">${cnt.m}</b><span>muscu</span></div><div class="stat"><b style="color:var(--cardio)">${cnt.c}</b><span>cardio</span></div><div class="stat"><b style="color:var(--revi)">${cnt.r}</b><span>révisions OK</span></div></div>
@@ -416,6 +441,7 @@ document.addEventListener('click',e=>{
   if(sb){const k=sb.dataset.s2,[t,id,p]=k.split(':');let def=false;if(t==='f')S2.forEach(s=>s.items.forEach(it=>{if(it.id===id)def=it.f[+p]}));
     const nv=!s2get(k,def);if(nv===def)delete s2[k];else s2[k]=nv;store(S2KEY,s2);renderS2();
     if(nv){buzz();burst(document.querySelector(`[data-s2="${k}"]`),COL.f)}return}
+  const ch=e.target.closest('[data-chess]'); if(ch&&!ch.disabled){const k=ch.dataset.chess;chessToggle(k);if(chessOn(k))buzz();renderGrind();return}
   const gw=e.target.closest('[data-gw]'); if(gw){gweek.setDate(gweek.getDate()+7*(+gw.dataset.gw));renderGrind();return}
   });
 
