@@ -1,5 +1,5 @@
 // Cache simple pour que l'appli s'ouvre même sans réseau.
-const CACHE = 'ilyes-v18';
+const CACHE = 'ilyes-v19';
 const FILES = ['./', './index.html', './data.js', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,7 @@ self.addEventListener('activate', e => {
 // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== location.origin) return; // la synchro (Supabase) ne passe jamais par le cache
   e.respondWith(
     fetch(e.request)
       .then(res => {

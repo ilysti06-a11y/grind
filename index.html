@@ -393,6 +393,47 @@ function renderS2(){
   $('v-s2').innerHTML=h;
 }
 
+/* =================== Synchro Supabase (appli ⇄ widget) =================== */
+// Adresse de la fonction « ilyes-sync » (voir supabase/). Vide = pas de synchro, tout reste sur le téléphone.
+const SYNC_URL='';
+const SQK='ilyes.sync.q', SMK='ilyes.sync.meta';
+let sq=load(SQK,[]), smeta=load(SMK,{rev:0,seeded:0}), sBusy=false, sTimer=null;
+const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+function syncSum(){const all=Object.values(ITEMS);
+  return {n:all.length,l:all.filter(i=>iget(i.num,'l')).length,q:all.filter(i=>iget(i.num,'q')).length,exam:'2027-01-07',
+    mat:MATIERES.map(m=>{const its=all.filter(i=>i.m===m.id);return {id:m.id,n:m.n.split(' ')[0],t:its.length,q:its.filter(i=>iget(i.num,'q')).length}})}}
+function syncOp(p,v){if(!SYNC_URL)return;sq.push({p,v,t:Date.now()});store(SQK,sq);clearTimeout(sTimer);sTimer=setTimeout(syncNow,400)}
+function syncAdopt(r){
+  if(!r||typeof r.rev!=='number'||r.rev<smeta.rev)return;
+  const d=r.doc||{}, ngd={}, nit=JSON.parse(JSON.stringify(d.items||{})), ns2={...(d.s2||{})};
+  Object.entries(d.gd||{}).forEach(([k,o])=>{const x={};KINDS.forEach(c=>{if(o&&o[c]===true)x[c]=true});if(Object.keys(x).length)ngd[k]=x});
+  // ce qui n'est pas encore parti reste prioritaire
+  sq.forEach(o=>{const [a,b,c]=o.p;
+    if(a==='gd'){ngd[b]=ngd[b]||{};if(o.v)ngd[b][c]=true;else delete ngd[b][c];if(!Object.keys(ngd[b]).length)delete ngd[b]}
+    else if(a==='items'){nit[b]=nit[b]||{};nit[b][c]=o.v}else if(a==='s2')ns2[b]=o.v});
+  smeta.rev=r.rev;store(SMK,smeta);
+  const before=stab([st.items,gd,s2]);
+  if(stab([nit,ngd,ns2])!==before){st.items=nit;gd=ngd;s2=ns2;save();store(GKEY,gd);store(S2KEY,s2);
+    if(!(document.activeElement&&document.activeElement.id==='isearch'))R[view]()}
+  const a=syncSum(),b=d.sum||{},sig=x=>[x.n,x.l,x.q,x.exam,(x.mat||[]).map(m=>m.id+m.q+'/'+m.t).join()].join('|');
+  if(sig(a)!==sig(b)&&!sq.some(o=>o.p[0]==='sum'))syncOp(['sum'],a);
+}
+async function syncNow(){
+  if(!SYNC_URL||sBusy)return;sBusy=true;let ok=false;
+  try{
+    const ops=sq.slice(0,300), body={};
+    if(!smeta.seeded)body.seed={items:st.items,gd,s2,sum:syncSum()};
+    if(ops.length)body.ops=ops;
+    const post=!!(body.seed||body.ops);
+    const res=await fetch(SYNC_URL,post?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body),cache:'no-store'}:{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const r=await res.json();
+    if(post){sq=sq.slice(ops.length);store(SQK,sq);if(!smeta.seeded){smeta.seeded=1;store(SMK,smeta)}}
+    syncAdopt(r);ok=true;
+  }catch(e){console.warn('synchro',e)}
+  finally{sBusy=false;if(ok&&sq.length){clearTimeout(sTimer);sTimer=setTimeout(syncNow,300)}}
+}
+
 /* =================== Navigation & clics =================== */
 const R={'v-items':renderItems,'v-grind':renderGrind,'v-s2':renderS2};
 let view='v-items'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
@@ -405,18 +446,18 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.g
 
 document.addEventListener('click',e=>{
   const tg=e.target.closest('[data-it]');
-  if(tg){e.stopPropagation();const [n,k]=tg.dataset.it.split('|');const v=!iget(+n,k);iset(+n,k,v);save();
+  if(tg){e.stopPropagation();const [n,k]=tg.dataset.it.split('|');const v=!iget(+n,k);iset(+n,k,v);save();syncOp(['items',n,k],v);syncOp(['sum'],syncSum());
     if(v){buzz();burst(tg,COL[ITEMS[n].m])}R[view]();return}
   const fl=e.target.closest('[data-filt]'); if(fl){iFilter=fl.dataset.filt;renderItems();return}
   // Grind
   const gn=e.target.closest('[data-gn]');
-  if(gn&&!gn.disabled){const [k,x]=gn.dataset.gn.split('|');gd[k]=gd[k]||{};gd[k][x]=!gd[k][x];if(!gd[k][x])delete gd[k][x];if(!Object.keys(gd[k]).length)delete gd[k];store(GKEY,gd);
+  if(gn&&!gn.disabled){const [k,x]=gn.dataset.gn.split('|');gd[k]=gd[k]||{};gd[k][x]=!gd[k][x];if(!gd[k][x])delete gd[k][x];if(!Object.keys(gd[k]).length)delete gd[k];store(GKEY,gd);syncOp(['gd',k,x],ghas(k,x));
     const wasSup=ghas(k,'m')&&ghas(k,'r')&&ghas(k,'c')&&false;if(ghas(k,x))buzz();renderGrind();
     {const c=document.querySelector(`[data-gc="${k}"]`);if(c&&ghas(k,x)&&ghas(k,'m')&&ghas(k,'r')){c.classList.add(ghas(k,'c')?'win2':'win');if(ghas(k,'c')&&navigator.vibrate)navigator.vibrate([20,40,30])}}const nb=document.querySelector(`[data-gn="${k}|${x}"]`);if(nb&&ghas(k,x)){nb.classList.add('pop2');}return}
   // Biopass S2
   const sb=e.target.closest('[data-s2]');
   if(sb){const k=sb.dataset.s2,[t,id,p]=k.split(':');let def=false;if(t==='f')S2.forEach(s=>s.items.forEach(it=>{if(it.id===id)def=it.f[+p]}));
-    const nv=!s2get(k,def);if(nv===def)delete s2[k];else s2[k]=nv;store(S2KEY,s2);renderS2();
+    const nv=!s2get(k,def);if(nv===def)delete s2[k];else s2[k]=nv;store(S2KEY,s2);syncOp(['s2',k],nv);renderS2();
     if(nv){buzz();burst(document.querySelector(`[data-s2="${k}"]`),COL.f)}return}
   const gw=e.target.closest('[data-gw]'); if(gw){gweek.setDate(gweek.getDate()+7*(+gw.dataset.gw));renderGrind();return}
   });
@@ -425,9 +466,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id!=='isearch')return;iSearch=e.target.value;const p=e.target.selectionStart;renderItems();const el=$('isearch');el.focus();el.setSelectionRange(p,p)});
 
 let lastDay=todayKey();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}syncNow()});
+window.addEventListener('online',()=>syncNow());
 
 show(view);
+syncNow();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
