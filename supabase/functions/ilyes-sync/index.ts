@@ -1,4 +1,4 @@
-// Fonction Supabase « ilyes-sync » : un seul document JSON partagé entre l'appli Ilyes et le widget iPhone.
+// Fonction Supabase « ilyes-sync » : un seul document JSON (les items) partagé entre l'appli Ilyes et le widget iPhone.
 //   GET  → { doc, rev }
 //   POST { ops: [{ p: [...chemin], v: valeur, t: date ms }], seed?: {...} } → { doc, rev }
 // Chaque case garde la date de sa dernière modification : la plus récente gagne.
@@ -18,15 +18,13 @@ const reply = (body: unknown, status = 200) =>
     headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-// Seuls ces chemins sont acceptés (le reste est ignoré).
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// Seuls ces chemins sont acceptés (le reste est ignoré) :
+//   ["items", "106", "l" | "q"] = item lu / QCM fait (vrai ou faux)
+//   ["sum"] = résumé calculé par l'appli (compteurs affichés par le widget)
 export function ok(p: unknown, v: unknown): boolean {
   if (!Array.isArray(p) || !p.every((x) => typeof x === "string")) return false;
-  const b = typeof v === "boolean";
-  if (p[0] === "gd") return p.length === 3 && DAY.test(p[1]) && ["m", "c", "r"].includes(p[2]) && b;
-  if (p[0] === "items") return p.length === 3 && /^\d{1,4}$/.test(p[1]) && ["l", "q"].includes(p[2]) && b;
-  if (p[0] === "s2") return p.length === 2 && /^[a-z]:[\w-]{1,40}:\d{1,2}$/i.test(p[1]) && b;
-  if (p[0] === "sum") return p.length === 1 && !!v && typeof v === "object" && JSON.stringify(v).length < 4000;
+  if (p[0] === "items") return p.length === 3 && /^\d{1,4}$/.test(p[1]) && ["l", "q"].includes(p[2]) && typeof v === "boolean";
+  if (p[0] === "sum") return p.length === 1 && !!v && typeof v === "object" && JSON.stringify(v).length < 8000;
   return false;
 }
 
@@ -41,9 +39,7 @@ export function apply(doc: Record<string, any>, ts: Record<string, number>, body
   const ops: { p: string[]; v: unknown; t: number; fill?: boolean }[] = [];
   const s = body?.seed;
   if (s && typeof s === "object") {
-    for (const [d, o] of Object.entries(s.gd ?? {})) for (const [k, v] of Object.entries(o as object)) ops.push({ p: ["gd", d, k], v, t: 0, fill: true });
     for (const [n, o] of Object.entries(s.items ?? {})) for (const [k, v] of Object.entries(o as object)) ops.push({ p: ["items", n, k], v, t: 0, fill: true });
-    for (const [k, v] of Object.entries(s.s2 ?? {})) ops.push({ p: ["s2", k], v, t: 0, fill: true });
     if (s.sum) ops.push({ p: ["sum"], v: s.sum, t: 0, fill: true });
   }
   for (const o of Array.isArray(body?.ops) ? body.ops.slice(0, 500) : []) {

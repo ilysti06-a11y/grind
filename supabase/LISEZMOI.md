@@ -1,4 +1,4 @@
-# Synchro appli ⇄ widget avec Supabase
+# Synchro des items (appli ⇄ widget) avec Supabase
 
 L'appli et le widget iPhone lisent et écrivent le même document dans **ton** projet Supabase,
 via une petite fonction (`ilyes-sync`). Aucune clé n'est mise dans l'appli ni dans le widget.
@@ -21,6 +21,6 @@ Envoie ensuite **seulement cette adresse** (jamais une clé ni le mot de passe).
 
 ## Ce qui est stocké
 
-Uniquement tes cases : items lus / QCM faits, Grind (muscu, cardio, révisions par jour), fiches Biopass S2,
-et le résumé affiché par le widget. Rien de personnel. Quelqu'un qui connaîtrait l'adresse exacte de la fonction
+Uniquement tes items (lu / QCM fait) et le résumé affiché par le widget.
+Le Grind et le Biopass S2 restent sur ton téléphone. Rien de personnel. Quelqu'un qui connaîtrait l'adresse exacte de la fonction
 pourrait lire ou modifier ces cases : ne la publie pas.
