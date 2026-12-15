@@ -396,7 +396,7 @@ function renderS2(){
 /* =================== Synchro Supabase des items (appli ⇄ widget) =================== */
 // Adresse de la fonction « ilyes-sync » (voir supabase/). Vide = pas de synchro, tout reste sur le téléphone.
 // Seuls les items (lu / QCM) sont synchronisés ; Grind et Biopass S2 restent sur le téléphone.
-const SYNC_URL='';
+const SYNC_URL='https://cuoeqrogamwhpjgrjsxa.supabase.co/functions/v1/ilyes-sync';
 const SQK='ilyes.sync.q', SMK='ilyes.sync.meta';
 let sq=load(SQK,[]), smeta=load(SMK,{rev:0,seeded:0}), sBusy=false, sTimer=null;
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
