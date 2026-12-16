@@ -1,6 +1,6 @@
 // Données d'Ilyes : items du S1 (4e année) et Biopass S2.
 // Repris du Google Sheet « Révisions S1 – Items à apprendre » (état au 27 nov 2026).
-// Après une modification des items ici, régénérer items.json (lu par le widget iPhone).
+// Après une modification des items ici, régénérer items.json (lu par le widget iPhone) : node tools/items-json.mjs
 
 // [numéro, intitulé, pages, lu, questions Hippocampus faites, note]
 const MATIERES = [
