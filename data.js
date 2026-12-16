@@ -134,21 +134,22 @@ const S2 = [
   ]},
 ];
 
-// Hypothèses du planning (modifiables) : minutes par jour pour les chapitres (work) et pour les ancrages Hippocampus (anc), en plus l'un de l'autre
-const EXAMS = { '2027-01-07': 'Partiels (jour 1)', '2027-01-08': 'Partiels (jour 2)' };
-
-const PLAN_CFG = {
-  start: '2026-11-30',      // début du planning
-  deadline: '2026-12-23',   // tout lu + QCM Hippocampus fait : le travail est étalé jusqu'à cette date
-  first: 93,                // chapitre prioritaire (compressions médullaires, queue de cheval)
-  firstDay: '2026-12-04',   // ... commencé vendredi 4 déc.
-  last: '2027-01-06',       // dernier jour affiché (partiels le 7 et 8)
-  stageEnd: '2026-12-04',   // dernière soirée de stage
-  minPerPage: 3,            // lecture : minutes par page
-  qcmRatio: 0.5,            // QCM Hippocampus = la moitié du temps de lecture
-  defaultPages: 10,         // si le nombre de pages n'est pas connu
-  stage:   { work: 120, anc: 120 },  // soirs de stage (lundi à vendredi) : chapitres + ancrages
-  weekend: { work: 255, anc: 120 },  // samedi et dimanche
-  free:    { work: 225, anc: 120 },  // jours libres en semaine
-  sunday:  { work: 0,   anc: 120 },  // dimanche libre : seulement les ancrages
+// Programme de révision : finir les items restants au plus tard le samedi 26 décembre.
+// Ordre : gynéco-obstétrique, puis endoc-nutrition, puis neuro. Tout est relu, même les items déjà cochés « lu ».
+// Temps estimé : lecture 3 min par page, QCM Hippocampus = la moitié du temps de lecture de l'item.
+// Pour chaque jour : [numéro] = lire tout l'item puis faire les QCM ; [numéro, page de début, page de fin, 1 si les QCM sont ce jour-là].
+// null = jour de repos.
+const PROG_PAGE = 3, PROG_QCM = 0.5;
+const PROGRAMME = {
+  '2026-12-16': [[40], [41], [44], [37], [38]],
+  '2026-12-17': null,
+  '2026-12-18': [[39], [24], [26], [30]],
+  '2026-12-19': [[27]],
+  '2026-12-20': [[290], [306], [300]],
+  '2026-12-21': [[312], [242], [243]],
+  '2026-12-22': [[241], [244], [250]],
+  '2026-12-23': [[71], [343], [299, 1, 70, 0]],
+  '2026-12-24': [[299, 71, 86, 1]],
+  '2026-12-25': [[334, 1, 40, 0]],
+  '2026-12-26': [[334, 41, 56, 1], [342], [335]],
 };

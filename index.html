@@ -243,6 +243,13 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .cols{display:grid;grid-template-columns:1fr 64px 64px;padding:0 12px;font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
 .cols span{text-align:center}
 .rows2{display:flex;flex-direction:column;gap:7px}
+/* ---- Programme ---- */
+.pbar{height:8px;border-radius:8px;background:var(--track);overflow:hidden;margin:6px 2px 4px}
+.pbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--deep),#e8c08f);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.mat.catch{border-color:color-mix(in srgb,var(--sun) 55%,transparent);background:color-mix(in srgb,var(--sun) 9%,var(--card))}
+.mat.catch h3{color:var(--sun)}
+.irow .cb.no{visibility:hidden}
+.pdone{font-size:12.5px;color:var(--mu);font-weight:700;margin:6px 2px 2px;line-height:1.5}
 
 </style>
 </head>
@@ -300,6 +307,7 @@ function renderItems(){
   const stats=MATIERES.map(m=>{const its=all.filter(i=>i.m===m.id);return {m,its,l:its.filter(i=>iget(i.num,'l')).length,q:its.filter(i=>iget(i.num,'q')).length}});
   const ring=(c,r,p)=>{const C=2*Math.PI*r;return `<circle cx="52" cy="52" r="${r}" stroke="var(--track)"/><circle cx="52" cy="52" r="${r}" stroke="var(--${c})" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/>`};
   let h=`<header class="hd"><div><small>Partiels les 7 et 8 janvier</small><h1>Mes items</h1></div><span class="pill">${jP>0?'J-'+jP:jP===0?'Jour J':'Fini'}</span></header>
+   ${renderProg()}
    <section class="items"><div class="ith0"><div><div class="big">${L}<small style="display:inline;font-size:16px;color:var(--mu)"> / ${n}</small></div><span>items lus</span></div>
      <div><div class="big">${Q}<small style="display:inline;font-size:16px;color:var(--mu)"> / ${n}</small></div><span>questions Hippocampus faites</span></div></div>
     ${stats.map(x=>`<div class="it" style="--c:var(--${x.m.id})"><div class="ith"><span>${x.m.n}</span><b>${x.l}<small> lus · </small>${x.q}<small> QCM / ${x.its.length}</small></b></div>
@@ -325,7 +333,46 @@ function renderItems(){
     h+=`<section class="mat" style="--c:var(--${m.id})"><h3>${m.n}<span>${x.l} lus · ${x.q} QCM / ${x.its.length}</span></h3>
       <div class="irow hdr"><span style="text-align:left">Item</span><span>Lu</span><span>QCM</span></div>${body}</section>`;
   });
+  const strip=document.querySelector('#v-items .days'), sl=strip?strip.scrollLeft:null;
   $('v-items').innerHTML=h;
+  // la bande des jours garde sa position ; à la première ouverture, le jour choisi est au centre
+  const ns=document.querySelector('#v-items .days'), ch=ns&&ns.querySelector('.dy.on');
+  if(ns)ns.scrollLeft=sl!=null?sl:ch?ch.offsetLeft-(ns.clientWidth-ch.offsetWidth)/2:0;
+}
+
+/* =================== Programme de révision (data.js : PROGRAMME) =================== */
+// Lecture : cochée ici (st.tasks), car tout est relu. QCM : c'est la case QCM de l'item (synchronisée avec le widget).
+let pDay=null;
+const PDAYS=typeof PROGRAMME==='object'?Object.keys(PROGRAMME).sort():[];
+const fMin=m=>m<60?m+' min':Math.floor(m/60)+'h'+pad(m%60);
+function pEntries(k){return (PROGRAMME[k]||[]).filter(e=>ITEMS[e[0]]).map(e=>{const i=ITEMS[e[0]],p=i.p||10,full=e.length<2,a=full?1:e[1],b=full?p:e[2],q=full?true:!!e[3];
+  return {i,a,b,full,q,rk:'lire26:'+i.num+':'+a,min:(b-a+1)*PROG_PAGE+(q?Math.round(p*PROG_PAGE*PROG_QCM):0)}})}
+const pReadDone=e=>!!st.tasks[e.rk];
+const pDone=e=>pReadDone(e)&&(!e.q||iget(e.i.num,'q'));
+function renderProg(){
+  if(!PDAYS.length)return '';
+  const tk=todayKey(), first=PDAYS[0], last=PDAYS[PDAYS.length-1];
+  if(!pDay||!PDAYS.includes(pDay))pDay=PDAYS.includes(tk)?tk:tk>last?last:first;
+  const fw=new Intl.DateTimeFormat('fr-FR',{weekday:'short'}), fd=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const chips=PDAYS.map(k=>{const es=pEntries(k),n=es.filter(pDone).length,d=parse(k);
+    const cls=[k===pDay?'on':'',k===tk?'today':'',PROGRAMME[k]===null?'off':'',es.length&&n===es.length?'done':n?'part':''].filter(Boolean).join(' ');
+    return `<button class="dy ${cls}" data-pd="${k}">${cap(fw.format(d).replace('.',''))}<b>${d.getDate()}</b><i></i></button>`}).join('');
+  const row=(e,note)=>{const c=e.i.m, tag=e.full?e.i.p?e.i.p+' p.':'':'lire p. '+e.a+' à '+e.b+' sur '+e.i.p;
+    return `<div class="irow" style="--c:var(--${c})"><span class="nm"><em>${e.i.num}</em>${e.i.t}<small>${[note,tag,'≈ '+fMin(e.min)].filter(Boolean).join(' · ')}</small></span>
+      <button class="cb${pReadDone(e)?' on':''}" style="--c:var(--${c})" data-pr="${e.i.num}|${e.a}|${e.b}" aria-label="Lecture ${e.i.num}">${CHECK}</button>
+      ${e.q?`<button class="cb${iget(e.i.num,'q')?' on':''}" style="--c:var(--${c})" data-it="${e.i.num}|q" aria-label="QCM ${e.i.num}">${CHECK}</button>`:'<span class="cb no"></span>'}</div>`};
+  const hdr='<div class="irow hdr"><span style="text-align:left">Item</span><span>Lire</span><span>QCM</span></div>';
+  // ce qui reste des jours passés, montré avec aujourd'hui
+  let late='';
+  if(pDay===tk||(tk>last&&pDay===last)){const old=PDAYS.filter(k=>k<tk).flatMap(k=>pEntries(k).filter(e=>!pDone(e)).map(e=>[k,e]));
+    if(old.length)late=`<section class="mat catch"><h3>À rattraper<span>${old.length} item${old.length>1?'s':''}</span></h3>${hdr}${old.map(([k,e])=>row(e,'prévu '+fw.format(parse(k)).replace('.','')+' '+parse(k).getDate())).join('')}</section>`}
+  const es=pEntries(pDay), n=es.filter(pDone).length, tot=es.reduce((s,e)=>s+e.min,0);
+  const title=pDay===tk?'Aujourd\'hui':keyOf(new Date(today().getTime()+864e5))===pDay?'Demain':cap(fd.format(parse(pDay)).split(' ')[0]);
+  const left=new Set(PDAYS.flatMap(pEntries).filter(e=>!pDone(e)).map(e=>e.i.num)).size;
+  const body=PROGRAMME[pDay]===null?`<div class="empty"><b>Repos</b>Pas d'items ce jour-là, profite.</div>`
+    :`<section class="mat" style="--c:var(--deep)"><h3>${title} · ${fd.format(parse(pDay)).replace(/^\S+ /,'')}<span>${n}/${es.length} · ≈ ${fMin(tot)}</span></h3>
+      <div class="pbar"><i style="width:${es.length?Math.round(n/es.length*100):0}%"></i></div>${hdr}${es.map(e=>row(e,'')).join('')}</section>`;
+  return `<div class="sec">Programme jusqu'au 26 déc. · ${left?left+' item'+(left>1?'s':''):'terminé 🎉'}</div><div class="days">${chips}</div>${late}${body}`;
 }
 
 /* =================== Grind (discipline) =================== */
@@ -446,6 +493,13 @@ document.addEventListener('click',e=>{
   if(tg){e.stopPropagation();const [n,k]=tg.dataset.it.split('|');const v=!iget(+n,k);iset(+n,k,v);save();syncOp(['items',n,k],v);syncOp(['sum'],syncSum());
     if(v){buzz();burst(tg,COL[ITEMS[n].m])}R[view]();return}
   const fl=e.target.closest('[data-filt]'); if(fl){iFilter=fl.dataset.filt;renderItems();return}
+  // Programme : choisir un jour, cocher une lecture
+  const pd=e.target.closest('[data-pd]'); if(pd){pDay=pd.dataset.pd;renderItems();return}
+  const pr=e.target.closest('[data-pr]');
+  if(pr){const [n,a,b]=pr.dataset.pr.split('|').map(Number),k='lire26:'+n+':'+a,v=!st.tasks[k];if(v)st.tasks[k]=1;else delete st.tasks[k];
+    // la dernière partie lue coche aussi « Lu » sur l'item
+    if(v&&b>=(ITEMS[n].p||0)&&!iget(n,'l')){iset(n,'l',true);syncOp(['items',String(n),'l'],true);syncOp(['sum'],syncSum())}
+    save();if(v){buzz();burst(pr,COL[ITEMS[n].m])}renderItems();return}
   // Grind
   const gn=e.target.closest('[data-gn]');
   if(gn&&!gn.disabled){const [k,x]=gn.dataset.gn.split('|');gd[k]=gd[k]||{};gd[k][x]=!gd[k][x];if(!gd[k][x])delete gd[k][x];if(!Object.keys(gd[k]).length)delete gd[k];store(GKEY,gd);
@@ -463,7 +517,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id!=='isearch')return;iSearch=e.target.value;const p=e.target.selectionStart;renderItems();const el=$('isearch');el.focus();el.setSelectionRange(p,p)});
 
 let lastDay=todayKey();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());show(view,true)}syncNow()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());pDay=null;show(view,true)}syncNow()});
 window.addEventListener('online',()=>syncNow());
 
 show(view);
