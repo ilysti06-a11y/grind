@@ -142,12 +142,12 @@ const S2 = [
 const PROG_PAGE = 3, PROG_QCM = 0.5;
 // Ancrages : 2h30 chaque jour du programme à partir du 18 déc (une case par jour).
 const PROG_ANC = { from: '2026-12-18', min: 150 };
-// Refait le 18 déc : aujourd'hui seulement infertilité, IVG et PMA ; réveillon et Noël sont des journées entières.
+// Refait le 18 déc : aujourd'hui seulement infertilité et IVG (PMA le 19) ; réveillon et Noël sont des journées entières.
 const PROGRAMME = {
   '2026-12-16': [[40], [41], [44]],
   '2026-12-17': null,
-  '2026-12-18': [[38], [37], [39]],
-  '2026-12-19': [[24], [26], [30]],
+  '2026-12-18': [[38], [37]],
+  '2026-12-19': [[39], [24], [26], [30]],
   '2026-12-20': [[27]],
   '2026-12-21': [[290], [306], [300]],
   '2026-12-22': [[312], [242], [243]],
