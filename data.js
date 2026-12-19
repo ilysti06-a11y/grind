@@ -140,19 +140,31 @@ const S2 = [
 // Pour chaque jour : [numéro] = lire tout l'item puis faire les QCM ; [numéro, page de début, page de fin, 1 si les QCM sont ce jour-là].
 // null = jour de repos.
 const PROG_PAGE = 3, PROG_QCM = 0.5;
-// Ancrages : 2h30 chaque jour du programme à partir du 18 déc (une case par jour).
-const PROG_ANC = { from: '2026-12-18', min: 150 };
-// Refait le 18 déc : aujourd'hui seulement infertilité et IVG (PMA le 19) ; réveillon et Noël sont des journées entières.
+// Ancrages : une case par jour du programme. Durée (min) à partir de chaque date.
+const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 240 };
+// Refait le 19 déc : fin le samedi 2 janv., environ 2h50 d'items par jour pour laisser 4h aux ancrages.
+// Un texte à la place de la liste = journée sans rien (gardes du 27 déc. et du 3 janv.).
 const PROGRAMME = {
   '2026-12-16': [[40], [41], [44]],
   '2026-12-17': null,
   '2026-12-18': [[38], [37]],
-  '2026-12-19': [[39], [24], [26], [30]],
-  '2026-12-20': [[27]],
-  '2026-12-21': [[290], [306], [300]],
-  '2026-12-22': [[312], [242], [243]],
-  '2026-12-23': [[241], [244], [250]],
-  '2026-12-24': [[71], [343], [299, 1, 70, 0]],
-  '2026-12-25': [[299, 71, 86, 1], [334, 1, 36, 0]],
-  '2026-12-26': [[334, 37, 56, 1], [342], [335]],
+  // gynéco-obstétrique
+  '2026-12-19': [[39], [24]],
+  '2026-12-20': [[26], [30], [290]],
+  '2026-12-21': [[306], [27, 1, 33, 0]],
+  '2026-12-22': [[27, 34, 67, 1]],
+  '2026-12-23': [[300]],
+  '2026-12-24': [[312]],
+  // endoc-nutrition
+  '2026-12-25': [[242], [243]],
+  '2026-12-26': [[241], [250]],
+  '2026-12-27': 'Garde',
+  '2026-12-28': [[244], [71]],
+  // neuro
+  '2026-12-29': [[343], [299, 1, 44, 0]],
+  '2026-12-30': [[299, 45, 75, 0], [342]],
+  '2026-12-31': [[299, 76, 86, 1]],
+  '2027-01-01': [[334, 1, 50, 0]],
+  '2027-01-02': [[334, 51, 56, 1], [335]],
+  '2027-01-03': 'Garde',
 };
