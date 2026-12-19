@@ -263,14 +263,22 @@ span.aflag{padding:1px 6px;font-size:11px}
 .agrab{display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 2px}
 /* annales du jour dans le programme */
 .irow.pah .nm{font-size:13px}
-.parow{width:100%;text-align:left;padding-left:14px}
-.parow .nm{font-size:12px}
+.parow{padding-left:14px}
+.parow .nm{font-size:12px;display:block;width:100%;text-align:left}
 .parow .nm em{font-size:10.5px;letter-spacing:.04em}
 .pst{justify-self:center;font-size:11px;font-weight:800;color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pst svg{width:16px;height:16px;stroke:#4fbf8a}
 .pago{margin:10px 0 4px}
 .padone{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;margin:0 0 10px;border-radius:14px;font-weight:800;font-size:13px;color:#4fbf8a;background:rgba(79,191,138,.12)}
 .padone svg{width:15px;height:15px;stroke:#4fbf8a}
+.aopt .aj{display:block;font-style:normal;font-weight:500;font-size:12px;line-height:1.4;color:var(--mu);margin-top:6px;text-transform:none;letter-spacing:0}
+.aopt.ok .aj,.aopt.miss .aj,.aopt.bad .aj{color:color-mix(in srgb,var(--tx) 78%,var(--mu))}
+.aopt .aj b{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:rgba(224,72,62,.18);color:#ff6b5e;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.annc .anh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.annc .anh span{color:var(--mu);font-size:12px;font-weight:700}
+.annc .ansc{text-align:right}.annc .ansc b{display:block;font-family:var(--display);font-size:24px;color:var(--deep)}
+.anm{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:8px;font-size:12px;font-weight:800}
+.anm .pbar{margin:0}.anm .pbar i{background:var(--c)}.anm b{text-align:right;color:var(--mu);font-variant-numeric:tabular-nums}
 /* ---- Onglets ---- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--tab);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding:8px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(10px,env(safe-area-inset-left,0px))}
@@ -418,7 +426,7 @@ function renderItems(){
    <div class="rings"><svg viewBox="0 0 104 104">${ring('neuro',46,stats[0].q/stats[0].its.length)}${ring('gyn',33,stats[2].q/stats[2].its.length)}${ring('endoc',20,stats[1].q/stats[1].its.length)}</svg>
     <div><div class="big">${Math.round(Q/n*100)} %<small>des items validés</small></div><div class="lg">
      ${[0,2,1].map(i=>stats[i]).map(x=>`<span><i style="background:var(--${x.m.id})"></i>${x.m.n.split(' ')[0]} · ${x.q}/${x.its.length}</span>`).join('')}</div></div></div>
-   <div class="cnt"><div><b>${n-Q}</b><span>items encore à valider</span></div><div><b>${progLeft}</b><span>dans ton programme d'ici le 2 janv.</span></div></div>
+   <div class="cnt"><div><b>${n-Q}</b><span>items encore à valider</span></div><div><b>${progLeft}</b><span>dans ton programme d'ici le 2 janv.</span></div></div>${annCard()}
    <div class="isearchw"><input id="isearch" class="isearch" type="search" inputmode="search" placeholder="Chercher un item (nom ou numéro)" value="${iSearch.replace(/"/g,'&quot;')}" autocomplete="off"></div>
    <div class="filt"><button class="${iFilter==='all'?'on':''}" data-filt="all">Tous</button><button class="${iFilter==='todo'?'on':''}" data-filt="todo">À valider</button><button class="${iFilter==='done'?'on':''}" data-filt="done">Validés</button></div>`;
   MATIERES.forEach(m=>{
@@ -558,8 +566,8 @@ function renderS2(){
 const AKEY='ilyes.ann', AMATS=[['gyn','Gynéco'],['endoc','Endoc-nutri'],['neuro','Neuro']];
 const AEXTRA={162:'Infections sexuellement transmissibles (IST)'};
 const BOLT='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.4h6L10 22l8.5-11.5h-6z"/></svg>';
-let ar=load(AKEY,{});ar.r=ar.r||{};ar.f=ar.f||{};
-const aSave=()=>store(AKEY,ar);
+let ar=load(AKEY,{});ar.r=ar.r||{};ar.f=ar.f||{};ar.d=ar.d||{};   // r : réponses · f : à revoir · d : cochées à la main (id → date)
+const aSave=()=>{store(AKEY,ar);annPush()};
 let AD=null,AX=null,aReady=false,aErr='',aMsg='';
 let aMat=null,aMode='chap',aChap=null,aSet=null,aPlay=null,aNote=null;
 const aEsc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -590,8 +598,12 @@ function aIndex(){
   AX={S,Q,by,mats,N,hot,hors,meta};
 }
 const aHas=()=>!!(AX&&(Object.keys(AX.S).length||Object.keys(AX.N).length));
-aIDB('readonly',s=>s.get('data')).then(d=>{AD=d||null}).catch(()=>{}).finally(()=>{aIndex();aReady=true;if(view==='v-ann'||view==='v-items')R[view]()});
+aIDB('readonly',s=>s.get('data')).then(d=>{AD=d||null}).catch(()=>{}).finally(()=>{aIndex();aReady=true;if(view==='v-ann'||view==='v-items')R[view]();annPush()});
 const aDone=id=>!!ar.r[id];
+// « fait » pour le programme : répondu dans l'appli ou coché à la main
+const aIsDone=id=>!!(ar.r[id]||ar.d[id]);
+const aDoneAt=id=>ar.r[id]?ar.r[id].t||1:ar.d[id]||0;
+const aShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function aStats(ids){let d=0,p=0;ids.forEach(id=>{const r=ar.r[id];if(r){d++;p+=r.s}});return {d,n:ids.length,p}}
 function aChapIds(n){const b=AX&&AX.by[n];if(!b)return [];return [...b.dp.flatMap(id=>AX.S[id].questions.map(q=>id+'|'+q.n)),...b.qi]}
 const aIsQcm=q=>(q.propositions||[]).length>0&&q.format!=='QROC';
@@ -620,10 +632,10 @@ function paPlan(){
   const end={};PDAYS.forEach(k=>pEntries(k).forEach(e=>{if(e.q)end[e.i.num]=k<tk?tk:k}));
   const at=n=>iget(n,'q')?'':end[n], plan={};days.forEach(k=>plan[k]=[]);
   const cut=plan[tk]?today().getTime():Infinity, pool=[];
-  paUnits().forEach(u=>{const left=u.qs.filter(id=>!ar.r[id]||ar.r[id].t>=cut);if(!left.length)return;
+  paUnits().forEach(u=>{const left=u.qs.filter(id=>!aIsDone(id)||aDoneAt(id)>=cut);if(!left.length)return;
     const ds=u.its.map(at);if(ds.some(d=>d==null))return;
     const x={...u,w:left.length,at:ds.reduce((a,d)=>d>a?d:a,'')};
-    if(cut<Infinity&&u.qs.some(id=>ar.r[id]&&ar.r[id].t>=cut))plan[tk].push(x);else pool.push(x)});
+    if(cut<Infinity&&u.qs.some(id=>aIsDone(id)&&aDoneAt(id)>=cut))plan[tk].push(x);else pool.push(x)});
   pool.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);   // les chapitres faits depuis longtemps d'abord (ordre des matières gardé)
   const W=a=>a.reduce((t,x)=>t+x.w,0),N=days.length;
   days.forEach((k,i)=>{const rest=pool.filter(x=>!x.k),day=plan[k];let load=W(day);const put=x=>{x.k=k;day.push(x);load+=x.w};
@@ -633,18 +645,35 @@ function paPlan(){
     for(const x of rest){if(x.at>k)continue;if(load+x.w/2>tgt)break;put(x)}});
   return plan}
 function paDay(P,k){const u=P&&P[k];if(!u||!u.length)return null;
-  const y=u.reduce((t,x)=>t+x.w,0),open=u.reduce((t,x)=>t+x.qs.filter(id=>!ar.r[id]).length,0);
+  const y=u.reduce((t,x)=>t+x.w,0),open=u.reduce((t,x)=>t+x.qs.filter(id=>!aIsDone(id)).length,0);
   return {u,y,x:y-open,done:!open,min:Math.round(y*PA_MIN)}}
-const paToday=()=>{const p=paDay(paPlan(),todayKey());return p?p.u.flatMap(x=>x.qs).filter(id=>!ar.r[id]):[]};
+const paToday=()=>{const p=paDay(paPlan(),todayKey());return p?p.u.flatMap(x=>x.qs).filter(id=>!aIsDone(id)):[]};
 function paHTML(pa,now){
   const g=[];pa.u.forEach(x=>{if(!x.qi){g.push(x);return}const o=g.find(y=>y.qi&&y.s===x.s);
     if(o){o.qs=[...o.qs,...x.qs];o.its=[...new Set([...o.its,...x.its])]}else g.push({...x,qs:x.qs.slice(),its:x.its.slice()})});
-  const rows=g.map(x=>{const n=x.qs.length,d=x.qs.filter(id=>ar.r[id]).length,ok=d===n,its=[...x.its].sort((a,b)=>a-b).join(', ');
+  const rows=g.map(x=>{const n=x.qs.length,d=x.qs.filter(aIsDone).length,ok=d===n,its=[...x.its].sort((a,b)=>a-b).join(', ');
     const nm=x.qi?'Questions isolées · '+((AMATS.find(([k])=>k===x.s.m)||[0,''])[1]):aEsc(aShort(x.s.titre).replace(/^DP \d+ · /,''));
-    return `<button class="irow one2 parow" style="--c:var(--${x.s.m})" ${x.qi?`data-pqi="${x.qs.join(',')}"`:`data-pset="${x.s.id}"`}><span class="nm"><em>${x.qi?'QI':'DP'}</em>${nm}<small>${x.qi?n+' question'+(n>1?'s':'')+' · ':''}item${x.its.length>1?'s':''} ${its}</small></span><span></span><span class="pst${ok?' ok':''}">${ok?CHECK:d?d+'/'+n:n+' q.'}</span></button>`}).join('');
+    return `<div class="irow one2 parow" style="--c:var(--${x.s.m})"><button class="nm" ${x.qi?`data-pqi="${x.qs.join(',')}"`:`data-pset="${x.s.id}"`}><em>${x.qi?'QI':'DP'}</em>${nm}<small>${x.qi?n+' question'+(n>1?'s':'')+' · ':''}item${x.its.length>1?'s':''} ${its}</small></button>
+      <span class="pst">${ok?'':d?d+'/'+n:n+' q.'}</span><button class="cb${ok?' on':''}" data-pck="${x.qs.join(',')}" aria-label="${x.qi?'Questions isolées':'DP'} ${ok?'fait':'à faire'}">${CHECK}</button></div>`}).join('');
   const r=pa.y-pa.x;
-  return `<div class="irow one2 pah"><span class="nm">Annales du jour<small>${pa.x}/${pa.y} questions · ≈ ${fMin(pa.min)}${now?'':' · prévision, ajustée chaque jour'}</small></span><span></span><span class="cb${pa.done?' on':''}" style="grid-column:3;pointer-events:none" aria-label="Annales du jour ${pa.done?'faites':'à faire'}">${CHECK}</span></div>${rows}
+  return `<div class="irow one2 pah"><span class="nm">Annales du jour<small>${pa.x}/${pa.y} questions · ≈ ${fMin(pa.min)}${now?'':' · prévision, ajustée chaque jour'}</small></span><span></span><button class="cb${pa.done?' on':''}" data-pck="${pa.u.flatMap(x=>x.qs).join(',')}" aria-label="Annales du jour ${pa.done?'faites':'à faire'}">${CHECK}</button></div>${rows}
     ${now&&r?`<button class="abtn pago" data-paday>${pa.x?'Reprendre':'Commencer'} les annales du jour · ${r} question${r>1?'s':''}</button>`:''}`}
+
+/* --- progression des annales (page Mes items) et résumé chiffré pour le widget (aucun contenu, que des nombres) --- */
+function annCard(){if(!aReady||!AX||!Object.keys(AX.S).length)return '';
+  const ids=Object.keys(AX.Q),N=ids.length,d=ids.filter(aIsDone).length,an=ids.filter(id=>ar.r[id]&&aIsQcm(AX.Q[id].q)),pts=an.reduce((t,id)=>t+ar.r[id].s,0);
+  const per=AMATS.map(([k,l])=>{const L=ids.filter(id=>AX.Q[id].s.m===k);return {k,l,n:L.length,d:L.filter(aIsDone).length}}).filter(x=>x.n);
+  const P=paPlan(),pt=paDay(P,todayKey()),days=P?Object.keys(P).length:0;
+  return `<section class="items annc"><div class="anh"><div><div class="big">${d}<small style="display:inline;font-size:16px;color:var(--mu)"> / ${N}</small></div><span>questions d'annales faites</span></div>
+      ${an.length?`<div class="ansc"><b>${Math.round(pts/an.length*100)} %</b><span>des points</span></div>`:''}</div>
+    ${per.map(x=>`<div class="anm" style="--c:var(--${x.k})"><span>${x.l}</span><div class="pbar"><i style="width:${Math.round(x.d/x.n*100)}%"></i></div><b>${x.d}/${x.n}</b></div>`).join('')}
+    <span class="hint" style="text-align:left;margin:0">${pt?`Aujourd'hui : ${pt.x}/${pt.y} questions${pt.done?', c\'est fait':''}`:'Pas d\'annales prévues aujourd\'hui'}${days&&d<N?` · ${N-d} à faire sur ${days} jour${days>1?'s':''} de programme`:''}</span></section>`}
+let annLast=load('ilyes.ann.sum',null),annSent=null,annT=null;
+function annSum(){if(!aReady||!AX||!Object.keys(AX.S).length)return null;
+  const ids=Object.keys(AX.Q),an=ids.filter(id=>ar.r[id]&&aIsQcm(AX.Q[id].q)),pt=paDay(paPlan(),todayKey());
+  const a={n:ids.length,d:ids.filter(aIsDone).length,s:an.length?Math.round(an.reduce((t,id)=>t+ar.r[id].s,0)/an.length*100):null,k:todayKey(),jd:pt?pt.x:0,jn:pt?pt.y:0};
+  annLast=a;store('ilyes.ann.sum',a);return a}
+function annPush(){clearTimeout(annT);annT=setTimeout(()=>{const a=syncSum();if(a.ann&&stab(a.ann)!==stab(annSent)){annSent=a.ann;syncOp(['sum'],a)}},1200)}
 
 /* --- bouton « notions » des lignes d'items et fiche qui s'ouvre par le bas --- */
 const aNB=n=>aHas()&&(AX.N[n]||AX.by[n])?`<button class="anb${AX.hot[n]?' hot':''}" data-anot="${n}" aria-label="Ce qui est tombé à Lille : item ${n}">${BOLT}</button>`:'<span></span>';
@@ -738,7 +767,7 @@ function aRevList(){const fl=aRevIds('f'),ko=aRevIds('k');
    (fl.length?`<button class="abtn" data-arev="f">Revoir les ${fl.length} question${fl.length>1?'s':''}</button><div class="alist">${fl.map(id=>aQRow(id,'f')).join('')}</div>`:'<p class="hint" style="text-align:left;margin:0">Pendant une question, touche « ☆ À revoir » pour la garder ici.</p>')+
    `<div class="sec">Ratées (moins de 1 point) · ${ko.length}</div>`+
    (ko.length?`<button class="abtn alt" data-arev="k">Refaire les ${ko.length} ratée${ko.length>1?'s':''}</button><div class="alist">${ko.map(id=>aQRow(id,'k')).join('')}</div>`:'<p class="hint" style="text-align:left;margin:0">Aucune pour l\'instant.</p>')}
-function aStart(ids,i,title){aPlay={ids,i:i||0,title,sel:[],txt:'',shown:false,res:{},end:false};window.scrollTo(0,0)}
+function aStart(ids,i,title){aPlay={ids,i:i||0,title,sel:[],txt:'',shown:false,res:{},end:false,ord:{}};window.scrollTo(0,0)}
 function aPlayView(){const P=aPlay;if(P.end)return aEndView();
   const id=P.ids[P.i],X=AX.Q[id];if(!X){P.end=true;return aEndView()}
   const {s,q}=X,qcm=aIsQcm(q),ok=q.reponses||[],multi=P.ids.some(x=>AX.Q[x]&&AX.Q[x].s.id!==s.id);
@@ -748,16 +777,19 @@ function aPlayView(){const P=aPlay;if(P.end)return aEndView();
   h+=`<div class="aqq">${q.contexte?`<div class="actx">${aTxt(q.contexte)}</div>`:''}
     <div class="afm"><span>${aEsc(aFmt(q))}</span><button class="aflag${ar.f[id]?' on':''}" data-aflag="${id}">${ar.f[id]?'★ À revoir':'☆ À revoir'}</button></div>
     <div class="aen">${aTxt(q.enonce)}</div>`;
-  if(qcm)h+=q.propositions.map(p=>{const on=P.sel.includes(p.l),good=ok.includes(p.l);let c=on?' on':'',tag='';
+  // propositions dans un ordre tiré au hasard à chaque série ; lettres A, B, C… redonnées dans cet ordre
+  if(qcm){P.ord=P.ord||{};const o=P.ord[id]&&P.ord[id].length===q.propositions.length?P.ord[id]:(P.ord[id]=aShuf(q.propositions.length));
+    h+=o.map((ix,k)=>{const p=q.propositions[ix],on=P.sel.includes(p.l),good=ok.includes(p.l);let c=on?' on':'',tag='';
       if(P.shown){c=good&&on?' ok':good?' miss':on?' bad':' off';tag=good&&on?'Juste':good?'Oubliée':on?'Fausse':''}
-      return `<button class="aopt${c}" data-aopt="${aEsc(p.l)}"><i>${aEsc(p.l)}</i><span>${aTxt(p.t)}${tag?`<small>${tag}</small>`:''}</span></button>`}).join('');
+      const why=P.shown&&p.j?`<em class="aj">${p.p&&!good?'<b>Piège</b>':''}${aTxt(p.j)}</em>`:'';
+      return `<button class="aopt${c}" data-aopt="${aEsc(p.l)}"><i>${String.fromCharCode(65+k)}</i><span>${aTxt(p.t)}${tag?`<small>${tag}</small>`:''}${why}</span></button>`}).join('')}
   else h+=`<textarea class="aqr" data-aqr placeholder="Ta réponse…"${P.shown?' readonly':''}>${aEsc(P.txt)}</textarea>`;
   if(!P.shown)h+=`<button class="abtn" data-acheck${qcm&&!P.sel.length?' disabled':''}>Valider</button>`;
   else{const r=P.res[id];
     if(!qcm)h+=`<div class="acorr"><b>Réponse attendue</b>${aTxt(q.reponse_texte||'—')}</div>`;
     if(r!=null)h+=`<span class="apts ${aCls(r)}">${aNum(r)} pt${r>1?'s':''}</span>`;
     else h+=`<div class="atwo"><button class="abtn alt" data-aself="0">Raté</button><button class="abtn" data-aself="1">J'avais bon</button></div>`;
-    if(q.correction)h+=`<div class="acorr"><b>Correction</b>${aTxt(q.correction)}</div>`;
+    if(q.correction)h+=`<div class="acorr"><b>${qcm&&q.propositions.some(p=>p.j)?'À retenir':'Correction'}</b>${aTxt(q.correction)}</div>`;
     if(q.remarques)h+=`<p class="hint" style="text-align:left;margin:0">${aEsc(q.remarques)}</p>`;
     if(r!=null)h+=`<button class="abtn" data-anext>${P.i+1<P.ids.length?'Question suivante →':'Voir le bilan'}</button>`}
   return h+'</div>'}
@@ -774,6 +806,13 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-anclose]')||t.id==='aov'){aSheetClose();return}
   const go=t.closest('[data-agoch]');if(go){aSheetClose();aGoChap(+go.dataset.agoch);return}
   // annales du jour (programme ou onglet Annales)
+  const pk=t.closest('[data-pck]');if(pk){const L=pk.dataset.pck.split(',').filter(Boolean);if(!L.length)return;
+    if(!L.every(aIsDone)){const now=Date.now();L.forEach(id=>{if(!aIsDone(id))ar.d[id]=now});aSave();buzz();burst(pk,'#f2c230')}
+    else{const man=L.filter(id=>ar.d[id]);
+      if(man.length)man.forEach(id=>delete ar.d[id]);
+      else{if(!confirm('Remettre à faire ? Les réponses données dans l\'appli seront effacées.'))return;L.forEach(id=>delete ar.r[id])}
+      aSave()}
+    const y=window.scrollY;R[view]();window.scrollTo(0,y);return}
   const ps=t.closest('[data-pset]');if(ps&&AX&&AX.S[ps.dataset.pset]){aPlay=null;aChap=null;aMode='sets';aSet=ps.dataset.pset;aMat=AX.S[aSet].m;show('v-ann');return}
   const pq=t.closest('[data-pqi]');if(pq&&AX){const L=pq.dataset.pqi.split(',').filter(id=>AX.Q[id]),i=L.findIndex(id=>!ar.r[id]);if(L.length){const bk=view;aSet=null;aStart(L,i<0?0:i,'QI du jour');aPlay.back=bk==='v-items'?bk:null;show('v-ann')}return}
   if(t.closest('[data-paday]')&&AX){const L=paToday();if(L.length){const bk=view;aSet=null;aStart(L,0,'Annales du jour');aPlay.back=bk==='v-items'?bk:null;show('v-ann')}return}
@@ -806,32 +845,35 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(aPlay&&e.target.matches&&e.target.matches('[data-aqr]'))aPlay.txt=e.target.value});
 document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('[data-afile]');if(!f||!f.files||!f.files.length)return;
   Promise.all([...f.files].map(x=>x.text())).then(ts=>{
-    const D=AD?JSON.parse(JSON.stringify(AD)):{v:1,sets:{},notions:[]};let ns=0,nn=0;
+    const D=AD?JSON.parse(JSON.stringify(AD)):{v:1,sets:{},notions:[]};let ns=0,nn=0,rep=0;
     ts.forEach(t=>{let d;try{d=JSON.parse(t)}catch(_){throw new Error('Un des fichiers n\'est pas lisible.')}
       const packs=d&&d.kind==='ilyes-annales'?(d.packs||[]):d&&Array.isArray(d.sets)?[d]:null;
       if(!packs)throw new Error('Ce n\'est pas un fichier d\'annales pour cette appli.');
+      if(d.replace){D.sets={};ns=0;rep=1}   // nouvelle version : remplace toutes les annales (les notions restent)
       packs.forEach(p=>(p.sets||[]).forEach(s=>{if(!s||!s.id||!Array.isArray(s.questions))return;D.sets[s.id]=Object.assign({},s,{m:aMatOf(p.matiere),src:p.source||''});ns++}));
       (d.notions||[]).forEach(x=>{if(!x||!Array.isArray(x.items))return;D.notions=D.notions.filter(y=>y.matiere!==x.matiere);D.notions.push(x);nn++});
     });
     if(!ns&&!nn)throw new Error('Aucune annale trouvée dans ce fichier.');
     D.at=Date.now();
     return aIDB('readwrite',s=>s.put(D,'data')).then(()=>{aErr=''},()=>{aErr='Chargées pour cette fois, mais pas enregistrées sur le téléphone (navigation privée ?).'})
-      .then(()=>{AD=D;aIndex();aMsg=ns+' DP et séries importés'+(nn?' + les notions de '+nn+' matière'+(nn>1?'s':''):'')+'.';aSet=null;aPlay=null;aChap=null;
+      .then(()=>{AD=D;aIndex();aMsg=(rep?'Annales remplacées : ':'')+ns+' DP et séries importés'+(nn?' + les notions de '+nn+' matière'+(nn>1?'s':''):'')+'.';aSet=null;aPlay=null;aChap=null;
         if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});buzz()})})
   .catch(err=>{aErr=err.message||'Import impossible.';aMsg=''}).finally(()=>{f.value='';renderAnn()});
 });
 
 /* =================== Synchro Supabase des items (appli ⇄ widget) =================== */
 // Adresse de la fonction « ilyes-sync » (voir supabase/). Vide = pas de synchro, tout reste sur le téléphone.
-// Seuls les items (lu / QCM) sont synchronisés ; Grind et Biopass S2 restent sur le téléphone.
+// Seuls les items validés et un résumé chiffré (dont celui des annales) sont synchronisés ; le contenu des annales, Grind et Biopass S2 restent sur le téléphone.
 const SYNC_URL='https://cuoeqrogamwhpjgrjsxa.supabase.co/functions/v1/ilyes-sync';
 const SQK='ilyes.sync.q', SMK='ilyes.sync.meta';
 let sq=load(SQK,[]), smeta=load(SMK,{rev:0,seeded:0}), sBusy=false, sTimer=null;
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 function syncSum(){const all=Object.values(ITEMS);
   const v=all.filter(i=>iget(i.num,'q')).length;
-  return {n:all.length,l:v,q:v,exam:'2027-01-07',
-    mat:MATIERES.map(m=>{const its=all.filter(i=>i.m===m.id);return {id:m.id,n:m.n.split(' ')[0],t:its.length,q:its.filter(i=>iget(i.num,'q')).length}})}}
+  const o={n:all.length,l:v,q:v,exam:'2027-01-07',
+    mat:MATIERES.map(m=>{const its=all.filter(i=>i.m===m.id);return {id:m.id,n:m.n.split(' ')[0],t:its.length,q:its.filter(i=>iget(i.num,'q')).length}})};
+  const an=annSum()||annLast;if(an)o.ann=an;   // annales : seulement des nombres (faites, total, % des points, plan du jour)
+  return o}
 function syncOp(p,v){if(!SYNC_URL)return;sq.push({p,v,t:Date.now()});store(SQK,sq);clearTimeout(sTimer);sTimer=setTimeout(syncNow,400)}
 function syncAdopt(r){
   if(!r||typeof r.rev!=='number'||r.rev<smeta.rev)return;
@@ -841,7 +883,7 @@ function syncAdopt(r){
   smeta.rev=r.rev;store(SMK,smeta);
   if(stab(nit)!==stab(st.items)){st.items=nit;save();
     if(view==='v-items'&&!(document.activeElement&&document.activeElement.id==='isearch'))renderItems()}
-  const a=syncSum(),b=d.sum||{},sig=x=>[x.n,x.l,x.q,x.exam,(x.mat||[]).map(m=>m.id+m.q+'/'+m.t).join()].join('|');
+  const a=syncSum(),b=d.sum||{},sig=x=>[x.n,x.l,x.q,x.exam,(x.mat||[]).map(m=>m.id+m.q+'/'+m.t).join(),stab(x.ann||null)].join('|');
   if(sig(a)!==sig(b)&&!sq.some(o=>o.p[0]==='sum'))syncOp(['sum'],a);
 }
 async function syncNow(){
