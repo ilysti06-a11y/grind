@@ -137,7 +137,7 @@ const S2 = [
 // Programme de révision : finir les items restants au plus tard le samedi 26 décembre.
 // Ordre : gynéco-obstétrique, puis endoc-nutrition, puis neuro. Tout est relu, même les items déjà cochés « lu ».
 // Temps estimé : lecture 3 min par page, QCM Hippocampus = la moitié du temps de lecture de l'item.
-// Pour chaque jour : [numéro] = lire tout l'item puis faire les QCM ; [numéro, page de début, page de fin, 1 si les QCM sont ce jour-là].
+// Pour chaque jour : [numéro] = tout l'item, validé ce jour-là ; [numéro, page de début, page de fin, 1 si c'est la dernière partie (l'item se valide ce jour-là)].
 // null = jour de repos.
 const PROG_PAGE = 3, PROG_QCM = 0.5;
 // Ancrages : une case par jour du programme. Durée (min) à partir de chaque date.
