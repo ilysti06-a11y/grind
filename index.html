@@ -261,16 +261,6 @@ span.aflag{padding:1px 6px;font-size:11px}
 .asheet{width:100%;max-width:520px;max-height:84vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151a;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:11px;transform:translateY(40px);transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .aov.on .asheet{transform:none}
 .agrab{display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 2px}
-/* annales du jour dans le programme */
-.irow.pah .nm{font-size:13px}
-.parow{padding-left:14px}
-.parow .nm{font-size:12px;display:block;width:100%;text-align:left}
-.parow .nm em{font-size:10.5px;letter-spacing:.04em}
-.pst{justify-self:center;font-size:11px;font-weight:800;color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pst svg{width:16px;height:16px;stroke:#4fbf8a}
-.pago{margin:10px 0 4px}
-.padone{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;margin:0 0 10px;border-radius:14px;font-weight:800;font-size:13px;color:#4fbf8a;background:rgba(79,191,138,.12)}
-.padone svg{width:15px;height:15px;stroke:#4fbf8a}
 .aopt .aj{display:block;font-style:normal;font-weight:500;font-size:12px;line-height:1.4;color:var(--mu);margin-top:6px;text-transform:none;letter-spacing:0}
 .aopt.ok .aj,.aopt.miss .aj,.aopt.bad .aj{color:color-mix(in srgb,var(--tx) 78%,var(--mu))}
 .aopt .aj b{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:rgba(224,72,62,.18);color:#ff6b5e;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
@@ -525,8 +515,7 @@ function renderProg(){
   const tk=todayKey(), first=PDAYS[0], last=PDAYS[PDAYS.length-1];
   if(!pDay||!PDAYS.includes(pDay))pDay=PDAYS.includes(tk)?tk:tk>last?last:first;
   const fw=new Intl.DateTimeFormat('fr-FR',{weekday:'short'}), fd=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  const PL=paPlan();
-  const chips=PDAYS.map(k=>{const es=pEntries(k),a=pAnc(k),pa=paDay(PL,k),n=es.filter(pDone).length+(a&&pAncDone(k)?1:0)+(pa&&pa.done?1:0),N=es.length+(a?1:0)+(pa?1:0),d=parse(k);
+  const chips=PDAYS.map(k=>{const es=pEntries(k),a=pAnc(k),n=es.filter(pDone).length+(a&&pAncDone(k)?1:0),N=es.length+(a?1:0),d=parse(k);
     const cls=[k===pDay?'on':'',k===tk?'today':'',!Array.isArray(PROGRAMME[k])?'off':'',N&&n===N?'done':n?'part':''].filter(Boolean).join(' ');
     return `<button class="dy ${cls}" data-pd="${k}">${cap(fw.format(d).replace('.',''))}<b>${d.getDate()}</b><i></i></button>`}).join('');
   const row=(e,note)=>{const c=e.i.m, tag=e.full?e.i.p?e.i.p+' p.':'':(e.q?'fin : p. ':'lire p. ')+e.a+' à '+e.b+' sur '+e.i.p;
@@ -538,16 +527,14 @@ function renderProg(){
   let late='';
   if(pDay===tk||(tk>last&&pDay===last)){const old=PDAYS.filter(k=>k<tk).flatMap(k=>pEntries(k).filter(e=>!pDone(e)).map(e=>[k,e]));
     if(old.length)late=`<section class="mat catch"><h3>À rattraper<span>${old.length} item${old.length>1?'s':''}</span></h3>${hdr}${old.map(([k,e])=>row(e,'prévu '+fw.format(parse(k)).replace('.','')+' '+parse(k).getDate())).join('')}</section>`}
-  const es=pEntries(pDay), anc=pAnc(pDay), pa=paDay(PL,pDay), n=es.filter(pDone).length+(anc&&pAncDone(pDay)?1:0)+(pa&&pa.done?1:0), N=es.length+(anc?1:0)+(pa?1:0), tot=es.reduce((s,e)=>s+e.min,0)+(anc?pAncMin(pDay):0)+(pa?pa.min:0);
-  // annales du jour : ce que l'appli a réparti pour ce jour ; sans fichier importé, un rappel
-  const annRow=pa?paHTML(pa,pDay===tk):aReady&&!aHas()&&es.length&&pDay>=tk?`<div class="irow one2 pah"><span class="nm">Annales du jour<small>Importe ton fichier dans l'onglet Annales pour voir lesquelles faire</small></span></div>`:'';
+  const es=pEntries(pDay), anc=pAnc(pDay), n=es.filter(pDone).length+(anc&&pAncDone(pDay)?1:0), N=es.length+(anc?1:0), tot=es.reduce((s,e)=>s+e.min,0)+(anc?pAncMin(pDay):0);
   const ancRow=anc?`<div class="irow one2"><span class="nm">Ancrages du jour<small>≈ ${fMin(pAncMin(pDay))}</small></span><button class="cb${pAncDone(pDay)?' on':''}" style="grid-column:3" data-pa="${pDay}" aria-label="Ancrages du jour">${CHECK}</button></div>`:'';
   const title=pDay===tk?'Aujourd\'hui':keyOf(new Date(today().getTime()+864e5))===pDay?'Demain':cap(fd.format(parse(pDay)).split(' ')[0]);
   const left=new Set(PDAYS.flatMap(pEntries).filter(e=>!pDone(e)).map(e=>e.i.num)).size;
   const off=PROGRAMME[pDay], lastW=PDAYS.filter(k=>Array.isArray(PROGRAMME[k])).pop()||last;
   const body=!Array.isArray(off)?(typeof off==='string'?`<div class="empty"><b>${off}</b>La ville a besoin de toi cette nuit. Ni items ni ancrages.</div>`:`<div class="empty"><b>Repos</b>Même les justiciers dorment. Profite.</div>`)
     :`<section class="mat" style="--c:var(--deep)"><h3>${title} · ${fd.format(parse(pDay)).replace(/^\S+ /,'')}<span>${n}/${N} · ≈ ${fMin(tot)}</span></h3>
-      <div class="pbar"><i style="width:${N?Math.round(n/N*100):0}%"></i></div>${hdr}${es.map(e=>row(e,'')).join('')}${ancRow}${annRow}</section>`;
+      <div class="pbar"><i style="width:${N?Math.round(n/N*100):0}%"></i></div>${hdr}${es.map(e=>row(e,'')).join('')}${ancRow}</section>`;
   return `<div class="sec">Programme jusqu'au ${new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(parse(lastW))} · ${left?left+' item'+(left>1?'s':''):'mission accomplie'}</div><div class="days">${chips}</div>${late}${body}`;
 }
 
@@ -658,7 +645,6 @@ aIDB('readonly',s=>s.get('data')).then(d=>{AD=d||null}).catch(()=>{}).finally(()
 const aDone=id=>!!ar.r[id];
 // « fait » pour le programme : répondu dans l'appli ou coché à la main
 const aIsDone=id=>!!(ar.r[id]||ar.d[id]);
-const aDoneAt=id=>ar.r[id]?ar.r[id].t||1:ar.d[id]||0;
 const aShuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function aStats(ids){let d=0,p=0;ids.forEach(id=>{const r=ar.r[id];if(r){d++;p+=r.s}});return {d,n:ids.length,p}}
 function aChapIds(n){const b=AX&&AX.by[n];if(!b)return [];return [...b.dp.flatMap(id=>AX.S[id].questions.map(q=>id+'|'+q.n)),...b.qi]}
@@ -670,64 +656,18 @@ function aScore(q,sel){const ok=q.reponses||[];
 function aFmt(q){const k=(q.reponses||[]).length;
   return {QRU:'Une seule réponse',QRM:'Une ou plusieurs réponses',QRP:k+' réponse'+(k>1?'s':'')+' attendue'+(k>1?'s':''),QROC:'Réponse courte',ZAP:'Zone à pointer',MDD:'Menu déroulant',TCS:'TCS'}[q.format]||q.format||''}
 
-/* --- annales réparties dans le programme du jour --- */
-// Un DP (ou une QI) se débloque quand tous ses items de la liste sont validés, ou le jour où le programme les termine.
-// Ce qui reste est réparti sur les jours de travail restants (un jour « ancrages seulement » n'en a pas) : tout est fini avec le programme.
-// Recalculé à chaque ouverture : un jour sauté se répartit sur les suivants ; ce qui est commencé aujourd'hui reste aujourd'hui.
-const PA_MIN=typeof PROG_ANN==='number'?PROG_ANN:1.5;
-let paU=null,paAD;
-function paUnits(){if(paU&&paAD===AD)return paU;paAD=AD;paU=[];const its=a=>[...new Set(a)].filter(n=>ITEMS[n]);
-  Object.values(AX.S).forEach(s=>{if(s.type!=='QI')paU.push({s,qs:s.questions.map(q=>s.id+'|'+q.n),its:its([...(s.items||[]),...s.questions.flatMap(q=>q.items||[])])});
-    else s.questions.forEach(q=>paU.push({s,qi:1,n:q.n,qs:[s.id+'|'+q.n],its:its(q.items&&q.items.length?q.items:s.items||[])}))});
-  const MO={gyn:0,endoc:1,neuro:2};paU.sort((a,b)=>(MO[a.s.m]??3)-(MO[b.s.m]??3)||(a.qi||0)-(b.qi||0)||aOrd(a.s.id,b.s.id)||(a.n||0)-(b.n||0));
-  return paU}
-function paPlan(){
-  if(!AX||!Object.keys(AX.S).length)return null;
-  const tk=todayKey(),days=PDAYS.filter(k=>k>=tk&&pEntries(k).length);if(!days.length)return null;
-  // jour où chaque item est fini : '' s'il est déjà validé ; un item en retard compte pour aujourd'hui
-  const end={};PDAYS.forEach(k=>pEntries(k).forEach(e=>{if(e.q)end[e.i.num]=k<tk?tk:k}));
-  const at=n=>iget(n,'q')?'':end[n], plan={};days.forEach(k=>plan[k]=[]);
-  const cut=plan[tk]?today().getTime():Infinity, pool=[];
-  paUnits().forEach(u=>{const left=u.qs.filter(id=>!aIsDone(id)||aDoneAt(id)>=cut);if(!left.length)return;
-    const ds=u.its.map(at);if(ds.some(d=>d==null))return;
-    const x={...u,w:left.length,at:ds.reduce((a,d)=>d>a?d:a,'')};
-    if(cut<Infinity&&u.qs.some(id=>aIsDone(id)&&aDoneAt(id)>=cut))plan[tk].push(x);else pool.push(x)});
-  pool.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);   // les chapitres faits depuis longtemps d'abord (ordre des matières gardé)
-  const W=a=>a.reduce((t,x)=>t+x.w,0),N=days.length;
-  days.forEach((k,i)=>{const rest=pool.filter(x=>!x.k),day=plan[k];let load=W(day);const put=x=>{x.k=k;day.push(x);load+=x.w};
-    if(i===N-1){rest.forEach(put);return}
-    // part égale de ce qui reste, ou plus si beaucoup ne se débloque que les derniers jours
-    let tgt=(W(rest)+load)/(N-i);for(let j=i+1;j<N;j++)tgt=Math.max(tgt,W(rest.filter(x=>x.at>days[j-1]))/(N-j));
-    for(const x of rest){if(x.at>k)continue;if(load+x.w/2>tgt)break;put(x)}});
-  return plan}
-function paDay(P,k){const u=P&&P[k];if(!u||!u.length)return null;
-  const y=u.reduce((t,x)=>t+x.w,0),open=u.reduce((t,x)=>t+x.qs.filter(id=>!aIsDone(id)).length,0);
-  return {u,y,x:y-open,done:!open,min:Math.round(y*PA_MIN)}}
-const paToday=()=>{const p=paDay(paPlan(),todayKey());return p?p.u.flatMap(x=>x.qs).filter(id=>!aIsDone(id)):[]};
-function paHTML(pa,now){
-  const g=[];pa.u.forEach(x=>{if(!x.qi){g.push(x);return}const o=g.find(y=>y.qi&&y.s===x.s);
-    if(o){o.qs=[...o.qs,...x.qs];o.its=[...new Set([...o.its,...x.its])]}else g.push({...x,qs:x.qs.slice(),its:x.its.slice()})});
-  const rows=g.map(x=>{const n=x.qs.length,d=x.qs.filter(aIsDone).length,ok=d===n,its=[...x.its].sort((a,b)=>a-b).join(', ');
-    const nm=x.qi?'Questions isolées · '+((AMATS.find(([k])=>k===x.s.m)||[0,''])[1]):aEsc(aShort(x.s.titre).replace(/^DP \d+ · /,''));
-    return `<div class="irow one2 parow" style="--c:var(--${x.s.m})"><button class="nm" ${x.qi?`data-pqi="${x.qs.join(',')}"`:`data-pset="${x.s.id}"`}><em>${x.qi?'QI':'DP'}</em>${nm}<small>${x.qi?n+' question'+(n>1?'s':'')+' · ':''}item${x.its.length>1?'s':''} ${its}</small></button>
-      <span class="pst">${ok?'':d?d+'/'+n:n+' q.'}</span><button class="cb${ok?' on':''}" data-pck="${x.qs.join(',')}" aria-label="${x.qi?'Questions isolées':'DP'} ${ok?'fait':'à faire'}">${CHECK}</button></div>`}).join('');
-  const r=pa.y-pa.x;
-  return `<div class="irow one2 pah"><span class="nm">Annales du jour<small>${pa.x}/${pa.y} questions · ≈ ${fMin(pa.min)}${now?'':' · prévision, ajustée chaque jour'}</small></span><span></span><button class="cb${pa.done?' on':''}" data-pck="${pa.u.flatMap(x=>x.qs).join(',')}" aria-label="Annales du jour ${pa.done?'faites':'à faire'}">${CHECK}</button></div>${rows}
-    ${now&&r?`<button class="abtn pago" data-paday>${pa.x?'Reprendre':'Commencer'} les annales du jour · ${r} question${r>1?'s':''}</button>`:''}`}
-
-/* --- progression des annales (page Mes items) et résumé chiffré pour le widget (aucun contenu, que des nombres) --- */
+/* --- progression des annales (page Mes items) et résumé chiffré pour le widget (aucun contenu, que des nombres) ---
+   Les annales ne sont pas dans le programme : on les fait à son rythme depuis l'onglet Annales. */
 function annCard(){if(!aReady||!AX||!Object.keys(AX.S).length)return '';
   const ids=Object.keys(AX.Q),N=ids.length,d=ids.filter(aIsDone).length,an=ids.filter(id=>ar.r[id]&&aIsQcm(AX.Q[id].q)),pts=an.reduce((t,id)=>t+ar.r[id].s,0);
   const per=AMATS.map(([k,l])=>{const L=ids.filter(id=>AX.Q[id].s.m===k);return {k,l,n:L.length,d:L.filter(aIsDone).length}}).filter(x=>x.n);
-  const P=paPlan(),pt=paDay(P,todayKey()),days=P?Object.keys(P).length:0;
   return `<section class="items annc"><div class="anh"><div><div class="big">${d}<small style="display:inline;font-size:16px;color:var(--mu)"> / ${N}</small></div><span>questions d'annales faites</span></div>
       ${an.length?`<div class="ansc"><b>${Math.round(pts/an.length*100)} %</b><span>des points</span></div>`:''}</div>
-    ${per.map(x=>`<div class="anm" style="--c:var(--${x.k})"><span>${x.l}</span><div class="pbar"><i style="width:${Math.round(x.d/x.n*100)}%"></i></div><b>${x.d}/${x.n}</b></div>`).join('')}
-    <span class="hint" style="text-align:left;margin:0">${pt?`Aujourd'hui : ${pt.x}/${pt.y} questions${pt.done?', c\'est fait':''}`:'Pas d\'annales prévues aujourd\'hui'}${days&&d<N?` · ${N-d} à faire sur ${days} jour${days>1?'s':''} de programme`:''}</span></section>`}
+    ${per.map(x=>`<div class="anm" style="--c:var(--${x.k})"><span>${x.l}</span><div class="pbar"><i style="width:${Math.round(x.d/x.n*100)}%"></i></div><b>${x.d}/${x.n}</b></div>`).join('')}</section>`}
 let annLast=load('ilyes.ann.sum',null),annSent=null,annT=null;
 function annSum(){if(!aReady||!AX||!Object.keys(AX.S).length)return null;
-  const ids=Object.keys(AX.Q),an=ids.filter(id=>ar.r[id]&&aIsQcm(AX.Q[id].q)),pt=paDay(paPlan(),todayKey());
-  const a={n:ids.length,d:ids.filter(aIsDone).length,s:an.length?Math.round(an.reduce((t,id)=>t+ar.r[id].s,0)/an.length*100):null,k:todayKey(),jd:pt?pt.x:0,jn:pt?pt.y:0};
+  const ids=Object.keys(AX.Q),an=ids.filter(id=>ar.r[id]&&aIsQcm(AX.Q[id].q));
+  const a={n:ids.length,d:ids.filter(aIsDone).length,s:an.length?Math.round(an.reduce((t,id)=>t+ar.r[id].s,0)/an.length*100):null,k:todayKey()};
   annLast=a;store('ilyes.ann.sum',a);return a}
 function annPush(){clearTimeout(annT);annT=setTimeout(()=>{const a=syncSum();if(a.ann&&stab(a.ann)!==stab(annSent)){annSent=a.ann;syncOp(['sum'],a)}},1200)}
 
@@ -758,8 +698,6 @@ function renderAnn(){
   if(aPlay){$('v-ann').innerHTML=h+aPlayView();return}
   if(aSet&&AX.S[aSet]){$('v-ann').innerHTML=h+aSetView();return}
   if(!aMat)aMat=ar.m||((pEntries(todayKey())[0]||{}).i||{}).m||'gyn';
-  const pt=paDay(paPlan(),todayKey());
-  if(pt)h+=pt.done?`<div class="padone">${CHECK}Annales du jour faites · ${pt.y} question${pt.y>1?'s':''}</div>`:`<button class="abtn pago" data-paday>Annales du jour · ${pt.y-pt.x} question${pt.y-pt.x>1?'s':''} à faire</button>`;
   const rv=Object.keys(ar.f).filter(id=>AX.Q[id]&&AX.Q[id].s.m===aMat).length;
   h+=`<div class="filt">${AMATS.map(([k,l])=>`<button class="${aMat===k?'on':''}" data-amat="${k}">${l}</button>`).join('')}</div>
     <div class="filt">${[['chap','Par chapitre'],['sets','DP et SQI'],['rev','À revoir'+(rv?' ('+rv+')':'')]].map(([k,l])=>`<button class="${aMode===k?'on':''}" data-amode="${k}">${l}</button>`).join('')}</div>`;
@@ -861,17 +799,6 @@ document.addEventListener('click',e=>{
   const an=t.closest('[data-anot]');if(an){aSheet(+an.dataset.anot);return}
   if(t.closest('[data-anclose]')||t.id==='aov'){aSheetClose();return}
   const go=t.closest('[data-agoch]');if(go){aSheetClose();aGoChap(+go.dataset.agoch);return}
-  // annales du jour (programme ou onglet Annales)
-  const pk=t.closest('[data-pck]');if(pk){const L=pk.dataset.pck.split(',').filter(Boolean);if(!L.length)return;
-    if(!L.every(aIsDone)){const now=Date.now();L.forEach(id=>{if(!aIsDone(id))ar.d[id]=now});aSave();buzz();burst(pk,'#f2c230')}
-    else{const man=L.filter(id=>ar.d[id]);
-      if(man.length)man.forEach(id=>delete ar.d[id]);
-      else{if(!confirm('Remettre à faire ? Les réponses données dans l\'appli seront effacées.'))return;L.forEach(id=>delete ar.r[id])}
-      aSave()}
-    const y=window.scrollY;R[view]();window.scrollTo(0,y);return}
-  const ps=t.closest('[data-pset]');if(ps&&AX&&AX.S[ps.dataset.pset]){aPlay=null;aChap=null;aMode='sets';aSet=ps.dataset.pset;aMat=AX.S[aSet].m;show('v-ann');return}
-  const pq=t.closest('[data-pqi]');if(pq&&AX){const L=pq.dataset.pqi.split(',').filter(id=>AX.Q[id]),i=L.findIndex(id=>!ar.r[id]);if(L.length){const bk=view;aSet=null;aStart(L,i<0?0:i,'QI du jour');aPlay.back=bk==='v-items'?bk:null;show('v-ann')}return}
-  if(t.closest('[data-paday]')&&AX){const L=paToday();if(L.length){const bk=view;aSet=null;aStart(L,0,'Annales du jour');aPlay.back=bk==='v-items'?bk:null;show('v-ann')}return}
   if(view!=='v-ann'||!AX)return;
   if(t.closest('[data-aclear]')){if(!confirm('Retirer les annales et les notions de ce téléphone ? Tes réponses sont gardées.'))return;
     aIDB('readwrite',s=>s.delete('data')).catch(()=>{}).finally(()=>{AD=null;aIndex();aMsg='';aErr='';aSet=null;aChap=null;aPlay=null;renderAnn()});return}

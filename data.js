@@ -142,9 +142,7 @@ const S2 = [
 const PROG_PAGE = 3, PROG_QCM = 0.5;
 // Ancrages : une case par jour du programme. Durée (min) à partir de chaque date.
 const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 360, '2026-12-20': 240 };
-// Annales du jour (onglet Annales, fichier privé) : réparties par l'appli sur les jours qui ont des items, pour finir avec le programme.
-// Un DP ou une QI n'est proposé qu'une fois tous ses items de la liste validés. Temps estimé par question, correction comprise :
-const PROG_ANN = 1.5;
+// Les annales ne sont pas dans le programme : elles se font depuis l'onglet Annales, sans jour imposé.
 // Refait le 19 déc. au soir : ce jour-là, que des ancrages (6h). Reprise le 20, fin le samedi 2 janv.,
 // environ 3h d'items par jour + 4h d'ancrages.
 // Un texte à la place de la liste = journée sans rien (gardes du 27 déc. et du 3 janv.).
