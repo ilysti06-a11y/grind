@@ -359,23 +359,41 @@ span.aflag{padding:1px 6px;font-size:11px}
 .mat.catch h3{color:var(--sun)}
 .irow .cb.no{visibility:hidden}
 .pdone{font-size:12.5px;color:var(--mu);font-weight:700;margin:6px 2px 2px;line-height:1.5}
+/* ---- Tous les items (EDN) ---- */
+.efield{display:flex;flex-wrap:wrap;gap:4px}
+.efield i{width:10px;height:10px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--deep) 35%,transparent)}
+.efield i.on{background:var(--deep);border-color:var(--deep)}
+.emat{padding:0}
+.eh{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:13px 14px 12px}
+.eh .ith{align-items:center}
+.eh .ith span{display:flex;align-items:center;gap:8px;min-width:0}
+.eh .ith svg{width:13px;height:13px;flex:none;stroke:var(--mu);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.emat.open .eh .ith svg{transform:rotate(90deg)}
+.emat.full{border-color:color-mix(in srgb,var(--deep) 55%,transparent)}
+.ebody{padding:0 12px 8px}
+.irow.e1{grid-template-columns:1fr 48px}
+.es1{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;border:1px solid color-mix(in srgb,var(--deep) 45%,transparent);color:var(--deep);font-size:9.5px;font-weight:800;letter-spacing:.06em;vertical-align:1px}
+.eempty{font-size:13px;color:var(--mu);font-weight:700;text-align:center;padding:14px 8px}
 
 </style>
 </head>
 <body>
 <main class="wrap" id="v-s2" hidden></main>
 <main class="wrap" id="v-items"></main>
+<main class="wrap" id="v-edn" hidden></main>
 <main class="wrap" id="v-grind" hidden></main>
 <main class="wrap" id="v-ann" hidden></main>
 
 <nav class="tabs">
   <button data-go="v-items" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12H12z" fill="currentColor" stroke="none"/></svg>Items</button>
+  <button data-go="v-edn"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6"><circle cx="5.5" cy="5.5" r="2.1"/><circle cx="12" cy="5.5" r="2.1"/><circle cx="18.5" cy="5.5" r="2.1"/><circle cx="5.5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="18.5" cy="12" r="2.1" fill="none"/><circle cx="5.5" cy="18.5" r="2.1"/><circle cx="12" cy="18.5" r="2.1" fill="none"/><circle cx="18.5" cy="18.5" r="2.1" fill="none"/></svg>EDN</button>
   <button data-go="v-ann"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4"/><path d="m9.5 14.2 2 2 3.6-4.2"/></svg>Annales</button>
   <button data-go="v-grind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Grind</button>
   <button data-go="v-s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Biopass S2</button>
 </nav>
 
 <script src="data.js"></script>
+<script src="edn.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
@@ -406,7 +424,7 @@ const KEY='ilyes.v1';
 let st=load(KEY,{});
 st.items=st.items||{}; st.tasks=st.tasks||{};
 const save=()=>store(KEY,st);
-const iget=(n,k)=>{const o=st.items[n];return o&&k in o?o[k]:ITEMS[n][k]};
+const iget=(n,k)=>{const o=st.items[n];return o&&k in o?o[k]:ITEMS[n]?ITEMS[n][k]:false};  // items hors S1 (page EDN) : non validés au départ
 const iset=(n,k,v)=>{st.items[n]=st.items[n]||{};st.items[n][k]=v};
 let iFilter='all', iSearch='';
 const normS=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -448,6 +466,44 @@ function renderItems(){
   // la bande des jours garde sa position ; à la première ouverture, le jour choisi est au centre
   const ns=document.querySelector('#v-items .days'), ch=ns&&ns.querySelector('.dy.on');
   if(ns)ns.scrollLeft=sl!=null?sl:ch?ch.offsetLeft-(ns.clientWidth-ch.offsetWidth)/2:0;
+}
+
+/* =================== Tous les items de l'EDN (edn.js) =================== */
+// Les 367 items, rangés par collège. La case « validé » est celle de Mes items (st.items[n].q) : même état, même synchro.
+const EDNI=(typeof EDN==='object'?EDN:[]).map(([num,t,c])=>({num,t,c,s1:!!ITEMS[num]}));
+const ECOLS=(typeof COLLEGES==='object'?COLLEGES:[]).map(c=>({...c,its:EDNI.filter(i=>i.c===c.id)})).filter(c=>c.its.length)
+  .sort((a,b)=>b.its.length-a.its.length||a.n.localeCompare(b.n,'fr'));
+const EOK='ilyes.edn.open';
+let eFilter='all', eSearch='', eOpen=new Set(load(EOK,[]));
+const CHEV='<svg viewBox="0 0 16 16" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+const matchE=(i,c,q)=>!q||(/^\d+$/.test(q)?String(i.num).startsWith(q):normS(i.t).includes(q)||normS(c.n).includes(q));
+function renderEdn(){
+  const n=EDNI.length, Q=EDNI.filter(i=>iget(i.num,'q')).length, q=normS(eSearch);
+  const s1=EDNI.filter(i=>i.s1), s1q=s1.filter(i=>iget(i.num,'q')).length;
+  let h=`<header class="hd"><div><small>Programme de l'EDN</small><h1>Tous les items</h1></div><span class="pill">${n?Math.round(Q/n*100):0} %</span></header>
+   <section class="items"><div class="ith0"><div><div class="big">${Q}<small style="display:inline;font-size:16px;color:var(--mu)"> / ${n}</small></div><span>items validés sur tout le programme</span></div></div>
+    <div class="pbar" style="margin:0"><i style="width:${n?Q/n*100:0}%"></i></div>
+    <div class="efield" role="img" aria-label="${Q} items validés sur ${n}">${EDNI.map(i=>`<i class="${iget(i.num,'q')?'on':''}"></i>`).join('')}</div>
+    <span class="hint" style="text-align:left;margin:0">Une bulle par item, du 1 au ${n}, pleine quand le cours est validé.</span></section>
+   <div class="cnt"><div><b>${n-Q}</b><span>items encore à valider</span></div><div><b>${s1q} / ${s1.length}</b><span>items du semestre validés (Mes items)</span></div></div>
+   <div class="isearchw"><input id="esearch" class="isearch" type="search" inputmode="search" placeholder="Chercher un item, un numéro ou un collège" value="${eSearch.replace(/"/g,'&quot;')}" autocomplete="off"></div>
+   <div class="filt"><button class="${eFilter==='all'?'on':''}" data-efilt="all">Tous</button><button class="${eFilter==='todo'?'on':''}" data-efilt="todo">À valider</button><button class="${eFilter==='done'?'on':''}" data-efilt="done">Validés</button></div>`;
+  let shown=0;
+  ECOLS.forEach(c=>{
+    const cq=c.its.filter(i=>iget(i.num,'q')).length;
+    const its=c.its.filter(i=>{const d=!!iget(i.num,'q');return (eFilter==='all'||(eFilter==='done'?d:!d))&&matchE(i,c,q)});
+    if((q||eFilter!=='all')&&!its.length)return;
+    shown++;
+    const open=!!q||eOpen.has(c.id);
+    h+=`<section class="mat emat${open?' open':''}${cq===c.its.length?' full':''}" id="ec-${c.id}">
+      <button class="eh" data-ec="${c.id}" aria-expanded="${open}"><div class="ith"><span>${CHEV}${c.n}</span><b>${cq}<small> / ${c.its.length}</small></b></div>
+      <div class="itb">${c.its.map(i=>`<i class="${iget(i.num,'q')?'on':''}"></i>`).join('')}</div></button>
+      ${open?`<div class="ebody">${its.map(i=>`<div class="irow e1"><span class="nm"><em>${i.num}</em>${i.t}${i.s1?'<span class="es1" title="Aussi dans Mes items">S1</span>':''}</span>
+        <button class="cb${iget(i.num,'q')?' on':''}" data-it="${i.num}|q" aria-label="Cours validé : item ${i.num}">${CHECK}</button></div>`).join('')}</div>`:''}</section>`;
+  });
+  if(!shown)h+=`<div class="eempty">${q?'Aucun item ne correspond à cette recherche.':eFilter==='done'?'Aucun item validé pour l’instant.':'Tous les items sont validés.'}</div>`;
+  h+=`<p class="hint">Touche un collège pour voir ses items. S1 : item aussi dans Mes items. Chaque item est rangé dans un seul collège : celui qui le traite le plus directement.<br>Intitulés raccourcis d'après la liste officielle des 367 items.</p>`;
+  $('v-edn').innerHTML=h;
 }
 
 /* =================== Programme de révision (data.js : PROGRAMME) =================== */
@@ -882,7 +938,7 @@ function syncAdopt(r){
   sq.forEach(o=>{const [a,b,c]=o.p;if(a==='items'){nit[b]=nit[b]||{};nit[b][c]=o.v}});
   smeta.rev=r.rev;store(SMK,smeta);
   if(stab(nit)!==stab(st.items)){st.items=nit;save();
-    if(view==='v-items'&&!(document.activeElement&&document.activeElement.id==='isearch'))renderItems()}
+    if((view==='v-items'||view==='v-edn')&&!(document.activeElement&&/^[ie]search$/.test(document.activeElement.id)))R[view]()}
   const a=syncSum(),b=d.sum||{},sig=x=>[x.n,x.l,x.q,x.exam,(x.mat||[]).map(m=>m.id+m.q+'/'+m.t).join(),stab(x.ann||null)].join('|');
   if(sig(a)!==sig(b)&&!sq.some(o=>o.p[0]==='sum'))syncOp(['sum'],a);
 }
@@ -903,7 +959,7 @@ async function syncNow(){
 }
 
 /* =================== Navigation & clics =================== */
-const R={'v-items':renderItems,'v-ann':renderAnn,'v-grind':renderGrind,'v-s2':renderS2};
+const R={'v-items':renderItems,'v-edn':renderEdn,'v-ann':renderAnn,'v-grind':renderGrind,'v-s2':renderS2};
 let view='v-items'; try{view=localStorage.getItem('ilyes.view')||view}catch(e){}
 if(!R[view])view='v-items';
 function show(v,keep){view=v;document.querySelectorAll('main.wrap').forEach(m=>m.hidden=m.id!==v);
@@ -915,8 +971,12 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.g
 document.addEventListener('click',e=>{
   const tg=e.target.closest('[data-it]');
   if(tg){e.stopPropagation();const [n,k]=tg.dataset.it.split('|');const v=!iget(+n,k);iset(+n,k,v);save();syncOp(['items',n,k],v);syncOp(['sum'],syncSum());
-    if(v){buzz();burst(tg,COL[ITEMS[n].m])}R[view]();return}
+    if(v){buzz();burst(tg,ITEMS[n]?COL[ITEMS[n].m]:COL.a)}R[view]();return}
   const fl=e.target.closest('[data-filt]'); if(fl){iFilter=fl.dataset.filt;renderItems();return}
+  // Tous les items : ouvrir / fermer un collège, filtre
+  const ec=e.target.closest('[data-ec]');
+  if(ec){const id=ec.dataset.ec;if(normS(eSearch))return;if(eOpen.has(id))eOpen.delete(id);else eOpen.add(id);store(EOK,[...eOpen]);renderEdn();return}
+  const ef=e.target.closest('[data-efilt]'); if(ef){eFilter=ef.dataset.efilt;renderEdn();return}
   // Programme : choisir un jour, cocher une lecture
   const pd=e.target.closest('[data-pd]'); if(pd){pDay=pd.dataset.pd;renderItems();return}
   const pa=e.target.closest('[data-pa]');
@@ -938,7 +998,8 @@ document.addEventListener('click',e=>{
   });
 
 
-document.addEventListener('input',e=>{if(e.target.id!=='isearch')return;iSearch=e.target.value;const p=e.target.selectionStart;renderItems();const el=$('isearch');el.focus();el.setSelectionRange(p,p)});
+document.addEventListener('input',e=>{const id=e.target.id;if(id!=='isearch'&&id!=='esearch')return;const p=e.target.selectionStart;
+  if(id==='isearch'){iSearch=e.target.value;renderItems()}else{eSearch=e.target.value;renderEdn()}const el=$(id);el.focus();el.setSelectionRange(p,p)});
 
 let lastDay=todayKey();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(todayKey()!==lastDay){lastDay=todayKey();gweek=monday(today());pDay=null;show(view,true)}syncNow()});
