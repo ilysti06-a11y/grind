@@ -7,7 +7,5 @@ Appli perso d'Ilyes (4e année de médecine), installable sur l'écran d'accueil
 - **Grind** : suivi quotidien muscu, cardio, révisions.
 - **Biopass S2** : fiches de cours et ACC par chapitre.
 
-Thème « Galet » : fond gris clair, cartes blanches, encre noire, un stéthoscope dessiné d'un seul trait dans les en-têtes et l'icône.
-
 Items de départ repris du Google Sheet « Révisions S1 – Items à apprendre » (`data.js`).
 Les coches restent sur le téléphone (localStorage).
