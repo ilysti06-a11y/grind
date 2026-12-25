@@ -134,7 +134,7 @@ const S2 = [
   ]},
 ];
 
-// Programme de révision : finir les items restants au plus tard le samedi 26 décembre.
+// Programme de révision : finir les items restants au plus tard le samedi 2 janvier.
 // Ordre : gynéco-obstétrique, puis endoc-nutrition, puis neuro. Tout est relu, même les items déjà cochés « lu ».
 // Temps estimé : lecture 3 min par page, QCM Hippocampus = la moitié du temps de lecture de l'item.
 // Pour chaque jour : [numéro] = tout l'item, validé ce jour-là ; [numéro, page de début, page de fin, 1 si c'est la dernière partie (l'item se valide ce jour-là)].
@@ -145,27 +145,29 @@ const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 360, '2026-12-20': 240 };
 // Les annales ne sont pas dans le programme : elles se font depuis l'onglet Annales, sans jour imposé.
 // Refait le 19 déc. au soir : ce jour-là, que des ancrages (6h). Reprise le 20, fin le samedi 2 janv.,
 // environ 3h d'items par jour + 4h d'ancrages.
+// Refait le 25 déc. : le 27 (prévu les 22-23) et le 300 (prévu le 24) n'étaient pas faits. Le 25 = seulement le 300 ;
+// 27, 312 et 71 sont répartis du 26 au 28, le reste est décalé (environ 4h à 4h30 d'items par jour, fin toujours le 2 janv.).
 // Un texte à la place de la liste = journée sans rien (gardes du 27 déc. et du 3 janv.).
 const PROGRAMME = {
   '2026-12-16': [[40], [41], [44]],
   '2026-12-17': null,
   '2026-12-18': [[38], [37]],
   '2026-12-19': [],
-  // gynéco-obstétrique jusqu'au 25 (puis TCA ce jour-là)
+  // gynéco-obstétrique jusqu'au 28 (puis TCA ce jour-là)
   '2026-12-20': [[39], [24]],
   '2026-12-21': [[26], [30], [290]],
-  '2026-12-22': [[306], [27, 1, 35, 0]],
-  '2026-12-23': [[27, 36, 67, 1]],
-  '2026-12-24': [[300]],
-  '2026-12-25': [[312], [71]],
-  // endoc-nutrition ; la neuro commence le 29 avec le 343
-  '2026-12-26': [[242], [243]],
+  '2026-12-22': [[306]],
+  '2026-12-23': [],
+  '2026-12-24': [],
+  '2026-12-25': [[300]],
+  '2026-12-26': [[27, 1, 40, 0], [312]],
   '2026-12-27': 'Garde',
-  '2026-12-28': [[241], [250]],
-  '2026-12-29': [[244], [343]],
-  '2026-12-30': [[299, 1, 62, 0]],
-  '2026-12-31': [[299, 63, 86, 1]],
-  '2027-01-01': [[342], [334, 1, 35, 0]],
-  '2027-01-02': [[334, 36, 56, 1], [335]],
+  '2026-12-28': [[27, 41, 67, 1], [71]],
+  // endoc-nutrition ; la neuro commence le 30 avec le 343
+  '2026-12-29': [[242], [243], [241]],
+  '2026-12-30': [[250], [244], [343]],
+  '2026-12-31': [[335], [299, 1, 66, 0]],
+  '2027-01-01': [[299, 67, 86, 1], [342]],
+  '2027-01-02': [[334]],
   '2027-01-03': 'Garde',
 };
