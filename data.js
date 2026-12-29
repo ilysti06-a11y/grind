@@ -177,3 +177,17 @@ const PROGRAMME = {
   '2027-01-02': [[335], [342], [334]],
   '2027-01-03': 'Garde',
 };
+
+// En plus, hors planning : une case par chapitre, à faire quand tu veux. Ne compte ni dans le programme ni dans les items validés.
+// Pour chaque ligne : [identifiant de la case, numéro(s) d'item EDN, intitulé].
+const EN_PLUS = [
+  { m: 'neuro', h: 'Neurologie', l: [
+    ['alcool', '76', "Alcool"],
+    ['vih-herpes', '169 · 168', "Atteinte neurologique du VIH et de l'herpès"],
+    ['coma', '336', "Coma non traumatique de l'adulte"],
+  ]},
+  { m: 'endoc', h: 'Endocrinologie & nutrition', l: [
+    ['osteo', '128', "Ostéopathie fragilisante"],
+    ['tne-pancreas', '308', "Tumeur neuroendocrine du pancréas"],
+  ]},
+];

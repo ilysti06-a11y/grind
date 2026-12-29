@@ -116,6 +116,7 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 .mat{--c:var(--deep);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 12px 8px}
 .mat h3{margin:2px 2px 4px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .mat h3 span{color:var(--mu);font-weight:700;font-size:11.5px;white-space:nowrap}
+.mat.plus h4:first-of-type{margin-top:4px}
 .mat h4{margin:10px 2px 2px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--c)}
 .irow{display:grid;grid-template-columns:1fr 44px 44px;gap:4px;align-items:center;padding:7px 2px;font-size:12.5px;font-weight:700;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .irow.hdr{border:0;color:var(--mu);font-size:10px;font-weight:800;padding:4px 2px 0}
@@ -535,7 +536,14 @@ function renderProg(){
   const body=!Array.isArray(off)?(typeof off==='string'?`<div class="empty"><b>${off}</b>La ville a besoin de toi cette nuit. Ni items ni ancrages.</div>`:`<div class="empty"><b>Repos</b>Même les justiciers dorment. Profite.</div>`)
     :`<section class="mat" style="--c:var(--deep)"><h3>${title} · ${fd.format(parse(pDay)).replace(/^\S+ /,'')}<span>${n}/${N} · ≈ ${fMin(tot)}</span></h3>
       <div class="pbar"><i style="width:${N?Math.round(n/N*100):0}%"></i></div>${hdr}${es.map(e=>row(e,'')).join('')}${ancRow}</section>`;
-  return `<div class="sec">Programme jusqu'au ${new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(parse(lastW))} · ${left?left+' item'+(left>1?'s':''):'mission accomplie'}</div><div class="days">${chips}</div>${late}${body}`;
+  return `<div class="sec">Programme jusqu'au ${new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(parse(lastW))} · ${left?left+' item'+(left>1?'s':''):'mission accomplie'}</div><div class="days">${chips}</div>${late}${body}${plusHTML()}`;
+}
+// En plus, hors planning (data.js : EN_PLUS) : une case par chapitre, gardée sur le téléphone (st.tasks['plus:…'])
+function plusHTML(){
+  const G=typeof EN_PLUS==='object'?EN_PLUS:[];if(!G.length)return '';
+  const all=G.flatMap(g=>g.l),n=all.filter(x=>st.tasks['plus:'+x[0]]).length;
+  return `<section class="mat plus"><h3>En plus · hors planning<span>${n}/${all.length}</span></h3>${G.map(g=>`<h4 style="--c:var(--${g.m})">${g.h}</h4>${g.l.map(([id,num,t])=>{const on=!!st.tasks['plus:'+id];
+    return `<div class="irow one2" style="--c:var(--${g.m})"><span class="nm"><em>${num}</em>${t}</span><button class="cb${on?' on':''}" style="--c:var(--${g.m});grid-column:3" data-px="${id}" aria-label="Fait : ${t.replace(/"/g,'&quot;')}">${CHECK}</button></div>`}).join('')}`).join('')}</section>`;
 }
 
 /* =================== Grind (discipline) =================== */
@@ -908,6 +916,8 @@ document.addEventListener('click',e=>{
   const pd=e.target.closest('[data-pd]'); if(pd){pDay=pd.dataset.pd;renderItems();return}
   const pa=e.target.closest('[data-pa]');
   if(pa){const k='anc26:'+pa.dataset.pa,v=!st.tasks[k];if(v)st.tasks[k]=1;else delete st.tasks[k];save();if(v){buzz();burst(pa,'#f2c230')}renderItems();return}
+  const px=e.target.closest('[data-px]');
+  if(px){const k='plus:'+px.dataset.px,v=!st.tasks[k];if(v)st.tasks[k]=1;else delete st.tasks[k];save();if(v){buzz();{const g=EN_PLUS.find(g=>g.l.some(x=>x[0]===px.dataset.px));burst(px,COL[g&&g.m]||COL.a)}}renderItems();return}
   const pr=e.target.closest('[data-pr]');
   if(pr){const [n,a]=pr.dataset.pr.split('|').map(Number),k='lire26:'+n+':'+a,v=!st.tasks[k];if(v)st.tasks[k]=1;else delete st.tasks[k];
     save();if(v){buzz();burst(pr,COL[ITEMS[n].m])}renderItems();return}
