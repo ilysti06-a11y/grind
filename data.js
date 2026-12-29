@@ -147,6 +147,9 @@ const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 360, '2026-12-20': 240 };
 // environ 3h d'items par jour + 4h d'ancrages.
 // Refait le 25 déc. : le 27 (prévu les 22-23) et le 300 (prévu le 24) n'étaient pas faits. Le 25 = seulement le 300 ;
 // 27, 312 et 71 sont répartis du 26 au 28, le reste est décalé (environ 4h à 4h30 d'items par jour, fin toujours le 2 janv.).
+// Refait le 29 déc. : mardi 29 = finir la gynéco (312 et 27), mercredi 30 = finir la nutrition,
+// jeudi 31 = finir l'endoc, vendredi 1er et samedi 2 = finir la neuro et la neurochir.
+// Le 27 garde ses deux parties : la 1re partie déjà cochée le reste.
 // Un texte à la place de la liste = journée sans rien (gardes du 27 déc. et du 3 janv.).
 const PROGRAMME = {
   '2026-12-16': [[40], [41], [44]],
@@ -160,14 +163,17 @@ const PROGRAMME = {
   '2026-12-23': [],
   '2026-12-24': [],
   '2026-12-25': [[300]],
-  '2026-12-26': [[27, 1, 40, 0], [312]],
+  '2026-12-26': [],
   '2026-12-27': 'Garde',
-  '2026-12-28': [[27, 41, 67, 1], [71]],
-  // endoc-nutrition ; la neuro commence le 30 avec le 343
-  '2026-12-29': [[242], [243], [241]],
-  '2026-12-30': [[250], [244], [343]],
-  '2026-12-31': [[335], [299, 1, 66, 0]],
-  '2027-01-01': [[299, 67, 86, 1], [342]],
-  '2027-01-02': [[334]],
+  '2026-12-28': [],
+  // mardi : finir la gynéco-obstétrique
+  '2026-12-29': [[312], [27, 1, 40, 0], [27, 41, 67, 1]],
+  // mercredi : finir la nutrition
+  '2026-12-30': [[71], [250]],
+  // jeudi : finir l'endocrinologie
+  '2026-12-31': [[241], [242], [243], [244]],
+  // vendredi et samedi : finir la neurologie et la neurochirurgie
+  '2027-01-01': [[343], [299]],
+  '2027-01-02': [[335], [342], [334]],
   '2027-01-03': 'Garde',
 };
