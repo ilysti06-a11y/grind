@@ -142,7 +142,6 @@ const S2 = [
 const PROG_PAGE = 3, PROG_QCM = 0.5;
 // Ancrages : une case par jour du programme. Durée (min) à partir de chaque date.
 const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 360, '2026-12-20': 240 };
-// Les annales ne sont pas dans le programme : elles se font depuis l'onglet Annales, sans jour imposé.
 // Refait le 19 déc. au soir : ce jour-là, que des ancrages (6h). Reprise le 20, fin le samedi 2 janv.,
 // environ 3h d'items par jour + 4h d'ancrages.
 // Refait le 25 déc. : le 27 (prévu les 22-23) et le 300 (prévu le 24) n'étaient pas faits. Le 25 = seulement le 300 ;

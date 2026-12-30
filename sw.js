@@ -1,5 +1,5 @@
 // Cache simple pour que l'appli s'ouvre même sans réseau.
-const CACHE = 'ilyes-v38';
+const CACHE = 'ilyes-v39';
 const FILES = ['./', './index.html', './data.js', './edn.js', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './decor/forest.svg', './decor/bg.svg'];
 
 self.addEventListener('install', e => {
