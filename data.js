@@ -153,6 +153,9 @@ const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 360, '2026-12-20': 240 };
 // vendredi 1er = adénome hypophysaire, goitre-nodules-cancers thyroïdiens ; samedi 2 = trauma cranio-facial,
 // malaise-PC-crise convulsive, état confusionnel ; dimanche 3 = garde ; lundi 4 = trauma rachis-crânien ;
 // mardi 5 = tumeurs intracrâniennes ; mercredi 6 = toutes les annales (neuro, endoc, gynéco). Fin du programme le 6.
+// Depuis le 31 déc., l'appli n'affiche plus le programme jour par jour : une seule liste « D'aujourd'hui au 6 janvier »
+// avec tous les items du programme pas encore validés et toutes les annales. Les jours ci-dessous servent de liste.
+const PROG_FIN = '2027-01-06';
 // Un texte à la place de la liste = journée sans rien (gardes du 27 déc. et du 3 janv.).
 // { id, t, m } dans une liste = une tâche qui n'est pas un item (annales), avec sa propre case.
 const PROGRAMME = {
