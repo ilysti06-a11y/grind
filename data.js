@@ -134,7 +134,7 @@ const S2 = [
   ]},
 ];
 
-// Programme de révision : finir les items restants au plus tard le samedi 2 janvier.
+// Programme de révision : finir les items restants au plus tard le mardi 5 janvier, puis les annales les 6 et 7.
 // Ordre : gynéco-obstétrique, puis endoc-nutrition, puis neuro. Tout est relu, même les items déjà cochés « lu ».
 // Temps estimé : lecture 3 min par page, QCM Hippocampus = la moitié du temps de lecture de l'item.
 // Pour chaque jour : [numéro] = tout l'item, validé ce jour-là ; [numéro, page de début, page de fin, 1 si c'est la dernière partie (l'item se valide ce jour-là)].
@@ -149,7 +149,12 @@ const PROG_ANC = { '2026-12-18': 150, '2026-12-19': 360, '2026-12-20': 240 };
 // Refait le 29 déc. : mardi 29 = finir la gynéco (312 et 27), mercredi 30 = finir la nutrition,
 // jeudi 31 = finir l'endoc, vendredi 1er et samedi 2 = finir la neuro et la neurochir.
 // Le 27 garde ses deux parties : la 1re partie déjà cochée le reste.
+// Refait le 31 déc. : jeudi 31 = hypothyroïdie, hyperthyroïdie, cancers (épidémiologie, facteurs de risque) ;
+// vendredi 1er = adénome hypophysaire, goitre-nodules-cancers thyroïdiens ; samedi 2 = trauma cranio-facial,
+// malaise-PC-crise convulsive, état confusionnel ; dimanche 3 = garde ; lundi 4 = trauma rachis-crânien ;
+// mardi 5 = tumeurs intracrâniennes ; mercredi 6 = annales de neuro et d'endoc ; jeudi 7 = annales de gynéco.
 // Un texte à la place de la liste = journée sans rien (gardes du 27 déc. et du 3 janv.).
+// { id, t, m } dans une liste = une tâche qui n'est pas un item (annales), avec sa propre case.
 const PROGRAMME = {
   '2026-12-16': [[40], [41], [44]],
   '2026-12-17': null,
@@ -157,7 +162,7 @@ const PROGRAMME = {
   '2026-12-19': [],
   // gynéco-obstétrique jusqu'au 28 (puis TCA ce jour-là)
   '2026-12-20': [[39], [24]],
-  '2026-12-21': [[26], [30], [290]],
+  '2026-12-21': [[26], [30]],
   '2026-12-22': [[306]],
   '2026-12-23': [],
   '2026-12-24': [],
@@ -169,12 +174,20 @@ const PROGRAMME = {
   '2026-12-29': [[312], [27, 1, 40, 0], [27, 41, 67, 1]],
   // mercredi : finir la nutrition
   '2026-12-30': [[71], [250]],
-  // jeudi : finir l'endocrinologie
-  '2026-12-31': [[241], [242], [243], [244]],
-  // vendredi et samedi : finir la neurologie et la neurochirurgie
-  '2027-01-01': [[343], [299]],
-  '2027-01-02': [[335], [342], [334]],
+  // jeudi : thyroïde et cancers (le 290 était prévu le 21)
+  '2026-12-31': [[243], [242], [290]],
+  // vendredi : hypophyse et thyroïde
+  '2027-01-01': [[244], [241]],
+  // samedi : neuro et neurochirurgie
+  '2027-01-02': [[335], [342], [343]],
   '2027-01-03': 'Garde',
+  // lundi
+  '2027-01-04': [[334]],
+  // mardi
+  '2027-01-05': [[299]],
+  // mercredi et jeudi : annales
+  '2027-01-06': [{ id: 'ann-neuro', t: 'Annales de neurologie', m: 'neuro' }, { id: 'ann-endoc', t: "Annales d'endocrinologie", m: 'endoc' }],
+  '2027-01-07': [{ id: 'ann-gyn', t: 'Annales de gynécologie', m: 'gyn' }],
 };
 
 // En plus, hors planning : une case par chapitre, à faire quand tu veux. Ne compte ni dans le programme ni dans les items validés.
